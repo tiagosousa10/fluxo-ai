@@ -1,0 +1,44 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "servers": {
+      "task-master-ai": {
+        "type": "local",
+        "command": ["/home/tiago/.local/bin/task-master-ai"],
+        "cwd": "/home/tiago/Documents/rhawk/preparar-ambiente-agentes-codigo",
+        "environment": {
+          "TASK_MASTER_TOOLS": "core",
+          "PERPLEXITY_API_KEY": "{file:/home/tiago/.config/task-master-keys/perplexity}"
+        }
+      },
+      "basic-memory": {
+        "type": "local",
+        "command": [
+          "/home/tiago/.local/bin/basic-memory",
+          "mcp",
+          "--project",
+          "coach-vendas-mcp"
+        ]
+      },
+      "serena": {
+        "type": "local",
+        "command": [
+          "/home/tiago/.local/bin/serena",
+          "start-mcp-server",
+          "--project",
+          "/home/tiago/Documents/rhawk/preparar-ambiente-agentes-codigo",
+          "--open-web-dashboard",
+          "false"
+        ],
+        "timeout": {
+          "startup": 60000,
+          "catalog": 60000
+        }
+      },
+      "octocode": {
+        "type": "local",
+        "command": ["/home/tiago/.local/bin/octocode-mcp"]
+      }
+    }
+  }
+}
