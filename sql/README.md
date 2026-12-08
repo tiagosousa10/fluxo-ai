@@ -26,6 +26,9 @@ O schema é transacional e de instalação única, sem comandos de exclusão. Um
 
 Todas as consultas precisam de `organization_id`. Cliente e histórico exigem ainda autorização pela carteira vigente. O vendedor em `sales.consultant_id` é a atribuição histórica, não necessariamente o atual responsável da carteira. A regra sobre visualizar receita histórica de clientes transferidos permanece pendente de homologação.
 
+O [mapeamento detalhado](../docs/mapeamento.md) inclui as oito ferramentas,
+as chaves de junção, cardinalidades, autorização, campos temporais e lacunas.
+
 ## Decisões do modelo
 
 - IDs locais são `bigint`; códigos externos evitam duplicação de importações.
@@ -55,6 +58,39 @@ O DDL garante integridade estrutural, não todas as regras comerciais. A camada 
 
 O MCP usará uma conta exclusiva com `USAGE` no schema e `SELECT` nas tabelas/views. O script não cria utilizadores nem concede acesso público. Não há políticas RLS nesta versão; o isolamento por consultor deve ser implementado e testado no servidor antes de disponibilizar as ferramentas.
 
-## Validação nesta sessão
+## Validação da tarefa 1 — 2026-12-08
 
-A tentativa de executar o schema em PostgreSQL 16 num contentor temporário foi bloqueada por falta de permissão no socket Docker. `verify.sql` foi preparado, mas não executado. Não foi comprovada ainda a execução do DDL num servidor PostgreSQL.
+`schema.sql` e `verify.sql` passaram em PostgreSQL **16.16**, usando Podman
+rootless, numa base temporária e novamente após recriação da base. A restrição
+anterior de permissão no socket Docker foi contornada por esse caminho.
+
+Reproduzir a partir da raiz, com Bash, Git e Podman rootless funcional:
+
+```bash
+bash scripts/validate-schema.sh /tmp/opencode/sales-coach-validation-01
+```
+
+O diretório de evidências deve ser novo e o seu diretório pai deve existir.
+A imagem oficial PostgreSQL está fixada por digest no script; a primeira
+execução precisa de acesso ao registo para a obter. Não é necessária instalação
+de PostgreSQL no host.
+
+O runner cria `sales_coach_test` num cluster efémero, com utilizador de teste
+homónimo, porta interna 55432 e apenas socket Unix privado. O contentor tem
+rede desativada e não publica portas. O script ignora `DATABASE_URL` do host;
+o utilizador de bootstrap tem privilégios de instalação, **não** é a futura
+conta somente leitura do MCP.
+
+- Executa DDL e cenários com `psql -X -A -v ON_ERROR_STOP=1`.
+- `inspect.sql` regista colunas, constraints, índices, triggers, view e extensão.
+- `verify_gaps.sql` reproduz os três limites financeiros da importação, com
+  rollback; é diagnóstico das lacunas, não um teste de aceitação de dados inválidos.
+- Confirma recusa da reaplicação numa base existente e repetibilidade numa
+  base recriada, com catálogo idêntico.
+- Para o servidor, remove o diretório do cluster e confirma remoção do
+  contentor, também quando ocorre erro SQL. A imagem permanece em cache.
+
+O transcript fica em `execution.txt` no diretório indicado. Evidências desta
+execução e revisão pendente em [docs/validacoes/tarefa-1.md](../docs/validacoes/tarefa-1.md).
+Os testes não homologam regras comerciais, concorrência de importação,
+autorização MCP ou desempenho.

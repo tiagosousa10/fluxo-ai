@@ -1,0 +1,502 @@
+UTC=2026-12-08T00:56:11Z
+podman version 6.2.1
+IMAGE=docker.io/library/postgres@sha256:cd0e9518bda5f2ea667ff84d22795d089720c883f288e215d97ce57437e8ef37
+BASE=b8cbdd98ee7421096e9a03e1fb64d96a3c0aba70
+d1f3a0e9ed4682282254c0375d9d9a8a3387c2fa010bcd061b421c9040410f0a  /home/tiago/Documents/rhawk/preparar-ambiente-agentes-codigo/scripts/validate-schema.sh
+1707415b167b6892f9204616f6ea13c9d38fb886d85f790a8ed0eec8ca5f353c  /home/tiago/Documents/rhawk/preparar-ambiente-agentes-codigo/sql/schema.sql
+1312601e9696bcdaf44a5bb165af392db2f6bc179243dd886ffe77fcc89ae4ef  /home/tiago/Documents/rhawk/preparar-ambiente-agentes-codigo/sql/verify.sql
+d31fb8116e383ff8a9e1039f910295cfab8806d7a69ecfe7c0a4994fb967f9c5  /home/tiago/Documents/rhawk/preparar-ambiente-agentes-codigo/sql/inspect.sql
+00d01b348ecc796fdb6cdc9aa23c85b676b2495e8ff504088abd22a6afd80a3b  /home/tiago/Documents/rhawk/preparar-ambiente-agentes-codigo/sql/verify_gaps.sql
+The files belonging to this database system will be owned by user "postgres".
+This user must also own the server process.
+
+The database cluster will be initialized with locale "C".
+The default text search configuration will be set to "english".
+
+Data page checksums are disabled.
+
+creating directory /tmp/sales-coach-validation.qQ81yk/data ... ok
+creating subdirectories ... ok
+selecting dynamic shared memory implementation ... posix
+selecting default max_connections ... 100
+selecting default shared_buffers ... 128MB
+selecting default time zone ... Etc/UTC
+creating configuration files ... ok
+running bootstrap script ... ok
+performing post-bootstrap initialization ... ok
+syncing data to disk ... ok
+
+Success. You can now start the database server using:
+
+    pg_ctl -D /tmp/sales-coach-validation.qQ81yk/data -l logfile start
+
+waiting for server to start.... done
+server started
+version|current_user|current_database
+PostgreSQL 16.16 (Debian 16.16-1.pgdg12+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 12.2.0-14+deb12u1) 12.2.0, 64-bit|sales_coach_test|sales_coach_test
+(1 row)
+listen_addresses
+
+(1 row)
+port
+55432
+(1 row)
+RUN=1
+BEGIN
+CREATE EXTENSION
+CREATE SCHEMA
+SET
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+DO
+CREATE FUNCTION
+DO
+CREATE VIEW
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+COMMIT
+BEGIN
+SET
+DO
+psql:/input/verify.sql:89: NOTICE:  OK: receita, devolucoes, carteira, metas, descontos e isolamento referencial
+ROLLBACK
+CATALOG_BEGIN
+Output format is unaligned.
+Pager usage is off.
+COLUMNS
+table_name|column_name|data_type|is_nullable|numeric_precision|numeric_scale|is_identity|is_generated
+consultants|id|bigint|NO|64|0|YES|NEVER
+consultants|organization_id|bigint|NO|64|0|NO|NEVER
+consultants|auth_issuer|text|NO|||NO|NEVER
+consultants|auth_subject|text|NO|||NO|NEVER
+consultants|name|text|NO|||NO|NEVER
+consultants|active|boolean|NO|||NO|NEVER
+consultants|created_at|timestamp with time zone|NO|||NO|NEVER
+consultants|updated_at|timestamp with time zone|NO|||NO|NEVER
+consultants|source_updated_at|timestamp with time zone|YES|||NO|NEVER
+customer_assignments|id|bigint|NO|64|0|YES|NEVER
+customer_assignments|organization_id|bigint|NO|64|0|NO|NEVER
+customer_assignments|customer_id|bigint|NO|64|0|NO|NEVER
+customer_assignments|consultant_id|bigint|NO|64|0|NO|NEVER
+customer_assignments|valid_from|timestamp with time zone|NO|||NO|NEVER
+customer_assignments|valid_until|timestamp with time zone|YES|||NO|NEVER
+customer_assignments|created_at|timestamp with time zone|NO|||NO|NEVER
+customer_assignments|updated_at|timestamp with time zone|NO|||NO|NEVER
+customer_assignments|source_updated_at|timestamp with time zone|YES|||NO|NEVER
+customer_followups|id|bigint|NO|64|0|YES|NEVER
+customer_followups|organization_id|bigint|NO|64|0|NO|NEVER
+customer_followups|customer_id|bigint|NO|64|0|NO|NEVER
+customer_followups|consultant_id|bigint|NO|64|0|NO|NEVER
+customer_followups|description|text|NO|||NO|NEVER
+customer_followups|due_at|timestamp with time zone|YES|||NO|NEVER
+customer_followups|status|text|NO|||NO|NEVER
+customer_followups|resolved_at|timestamp with time zone|YES|||NO|NEVER
+customer_followups|created_at|timestamp with time zone|NO|||NO|NEVER
+customer_followups|updated_at|timestamp with time zone|NO|||NO|NEVER
+customer_followups|source_updated_at|timestamp with time zone|YES|||NO|NEVER
+customers|id|bigint|NO|64|0|YES|NEVER
+customers|organization_id|bigint|NO|64|0|NO|NEVER
+customers|external_code|text|NO|||NO|NEVER
+customers|name|text|NO|||NO|NEVER
+customers|address|text|YES|||NO|NEVER
+customers|city|text|YES|||NO|NEVER
+customers|purchase_cycle_days|integer|YES|32|0|NO|NEVER
+customers|active|boolean|NO|||NO|NEVER
+customers|commercial_notes|text|YES|||NO|NEVER
+customers|created_at|timestamp with time zone|NO|||NO|NEVER
+customers|updated_at|timestamp with time zone|NO|||NO|NEVER
+customers|source_updated_at|timestamp with time zone|YES|||NO|NEVER
+discount_policies|id|bigint|NO|64|0|YES|NEVER
+discount_policies|organization_id|bigint|NO|64|0|NO|NEVER
+discount_policies|supplier_id|bigint|NO|64|0|NO|NEVER
+discount_policies|product_id|bigint|YES|64|0|NO|NEVER
+discount_policies|customer_id|bigint|YES|64|0|NO|NEVER
+discount_policies|name|text|NO|||NO|NEVER
+discount_policies|valid_from|timestamp with time zone|NO|||NO|NEVER
+discount_policies|valid_until|timestamp with time zone|YES|||NO|NEVER
+discount_policies|currency|text|NO|||NO|NEVER
+discount_policies|min_order_amount|numeric|NO|18|2|NO|NEVER
+discount_policies|max_order_amount|numeric|YES|18|2|NO|NEVER
+discount_policies|payment_terms|text|YES|||NO|NEVER
+discount_policies|max_discount_pct|numeric|NO|5|2|NO|NEVER
+discount_policies|discount_basis|text|NO|||NO|NEVER
+discount_policies|approval_required|boolean|NO|||NO|NEVER
+discount_policies|stackable|boolean|NO|||NO|NEVER
+discount_policies|priority|integer|YES|32|0|NO|NEVER
+discount_policies|active|boolean|NO|||NO|NEVER
+discount_policies|conditions|text|YES|||NO|NEVER
+discount_policies|created_at|timestamp with time zone|NO|||NO|NEVER
+discount_policies|updated_at|timestamp with time zone|NO|||NO|NEVER
+discount_policies|source_updated_at|timestamp with time zone|YES|||NO|NEVER
+organizations|id|bigint|NO|64|0|YES|NEVER
+organizations|name|text|NO|||NO|NEVER
+organizations|timezone|text|NO|||NO|NEVER
+organizations|currency|text|NO|||NO|NEVER
+organizations|created_at|timestamp with time zone|NO|||NO|NEVER
+organizations|updated_at|timestamp with time zone|NO|||NO|NEVER
+organizations|source_updated_at|timestamp with time zone|YES|||NO|NEVER
+products|id|bigint|NO|64|0|YES|NEVER
+products|organization_id|bigint|NO|64|0|NO|NEVER
+products|supplier_id|bigint|NO|64|0|NO|NEVER
+products|sku|text|NO|||NO|NEVER
+products|name|text|NO|||NO|NEVER
+products|category|text|YES|||NO|NEVER
+products|active|boolean|NO|||NO|NEVER
+products|created_at|timestamp with time zone|NO|||NO|NEVER
+products|updated_at|timestamp with time zone|NO|||NO|NEVER
+products|source_updated_at|timestamp with time zone|YES|||NO|NEVER
+revenue_events|organization_id|bigint|YES|64|0|NO|NEVER
+revenue_events|sale_id|bigint|YES|64|0|NO|NEVER
+revenue_events|return_id|bigint|YES|64|0|NO|NEVER
+revenue_events|customer_id|bigint|YES|64|0|NO|NEVER
+revenue_events|consultant_id|bigint|YES|64|0|NO|NEVER
+revenue_events|occurred_at|timestamp with time zone|YES|||NO|NEVER
+revenue_events|currency|text|YES|||NO|NEVER
+revenue_events|amount|numeric|YES|||NO|NEVER
+revenue_events|event_type|text|YES|||NO|NEVER
+sale_items|id|bigint|NO|64|0|YES|NEVER
+sale_items|organization_id|bigint|NO|64|0|NO|NEVER
+sale_items|sale_id|bigint|NO|64|0|NO|NEVER
+sale_items|product_id|bigint|NO|64|0|NO|NEVER
+sale_items|line_number|integer|NO|32|0|NO|NEVER
+sale_items|quantity|numeric|NO|18|3|NO|NEVER
+sale_items|unit_price|numeric|NO|18|4|NO|NEVER
+sale_items|discount_amount|numeric|NO|18|2|NO|NEVER
+sale_items|net_amount|numeric|YES|18|2|NO|ALWAYS
+sale_items|created_at|timestamp with time zone|NO|||NO|NEVER
+sale_items|updated_at|timestamp with time zone|NO|||NO|NEVER
+sale_items|source_updated_at|timestamp with time zone|YES|||NO|NEVER
+sales|id|bigint|NO|64|0|YES|NEVER
+sales|organization_id|bigint|NO|64|0|NO|NEVER
+sales|external_code|text|NO|||NO|NEVER
+sales|customer_id|bigint|NO|64|0|NO|NEVER
+sales|consultant_id|bigint|NO|64|0|NO|NEVER
+sales|status|text|NO|||NO|NEVER
+sales|invoiced_at|timestamp with time zone|YES|||NO|NEVER
+sales|currency|text|NO|||NO|NEVER
+sales|gross_amount|numeric|NO|18|2|NO|NEVER
+sales|discount_amount|numeric|NO|18|2|NO|NEVER
+sales|net_amount|numeric|YES|18|2|NO|ALWAYS
+sales|tax_amount|numeric|NO|18|2|NO|NEVER
+sales|freight_amount|numeric|NO|18|2|NO|NEVER
+sales|created_at|timestamp with time zone|NO|||NO|NEVER
+sales|updated_at|timestamp with time zone|NO|||NO|NEVER
+sales|source_updated_at|timestamp with time zone|YES|||NO|NEVER
+sales_goals|id|bigint|NO|64|0|YES|NEVER
+sales_goals|organization_id|bigint|NO|64|0|NO|NEVER
+sales_goals|consultant_id|bigint|NO|64|0|NO|NEVER
+sales_goals|metric|text|NO|||NO|NEVER
+sales_goals|currency|text|NO|||NO|NEVER
+sales_goals|starts_on|date|NO|||NO|NEVER
+sales_goals|ends_on|date|NO|||NO|NEVER
+sales_goals|target_amount|numeric|NO|18|2|NO|NEVER
+sales_goals|created_at|timestamp with time zone|NO|||NO|NEVER
+sales_goals|updated_at|timestamp with time zone|NO|||NO|NEVER
+sales_goals|source_updated_at|timestamp with time zone|YES|||NO|NEVER
+sales_returns|id|bigint|NO|64|0|YES|NEVER
+sales_returns|organization_id|bigint|NO|64|0|NO|NEVER
+sales_returns|sale_id|bigint|NO|64|0|NO|NEVER
+sales_returns|external_code|text|NO|||NO|NEVER
+sales_returns|recognized_at|timestamp with time zone|NO|||NO|NEVER
+sales_returns|status|text|NO|||NO|NEVER
+sales_returns|net_amount|numeric|NO|18|2|NO|NEVER
+sales_returns|reason|text|YES|||NO|NEVER
+sales_returns|created_at|timestamp with time zone|NO|||NO|NEVER
+sales_returns|updated_at|timestamp with time zone|NO|||NO|NEVER
+sales_returns|source_updated_at|timestamp with time zone|YES|||NO|NEVER
+suppliers|id|bigint|NO|64|0|YES|NEVER
+suppliers|organization_id|bigint|NO|64|0|NO|NEVER
+suppliers|external_code|text|NO|||NO|NEVER
+suppliers|name|text|NO|||NO|NEVER
+suppliers|active|boolean|NO|||NO|NEVER
+suppliers|created_at|timestamp with time zone|NO|||NO|NEVER
+suppliers|updated_at|timestamp with time zone|NO|||NO|NEVER
+suppliers|source_updated_at|timestamp with time zone|YES|||NO|NEVER
+visits|id|bigint|NO|64|0|YES|NEVER
+visits|organization_id|bigint|NO|64|0|NO|NEVER
+visits|customer_id|bigint|NO|64|0|NO|NEVER
+visits|consultant_id|bigint|NO|64|0|NO|NEVER
+visits|starts_at|timestamp with time zone|NO|||NO|NEVER
+visits|ends_at|timestamp with time zone|YES|||NO|NEVER
+visits|status|text|NO|||NO|NEVER
+visits|location|text|YES|||NO|NEVER
+visits|objective|text|YES|||NO|NEVER
+visits|outcome|text|YES|||NO|NEVER
+visits|created_at|timestamp with time zone|NO|||NO|NEVER
+visits|updated_at|timestamp with time zone|NO|||NO|NEVER
+visits|source_updated_at|timestamp with time zone|YES|||NO|NEVER
+(160 rows)
+CONSTRAINTS
+table_name|conname|contype|definition
+consultants|consultants_organization_id_auth_issuer_auth_subject_key|u|UNIQUE (organization_id, auth_issuer, auth_subject)
+consultants|consultants_organization_id_fkey|f|FOREIGN KEY (organization_id) REFERENCES sales_coach.organizations(id)
+consultants|consultants_organization_id_id_key|u|UNIQUE (organization_id, id)
+consultants|consultants_pkey|p|PRIMARY KEY (id)
+customer_assignments|customer_assignments_check|c|CHECK (((valid_until IS NULL) OR (valid_until > valid_from)))
+customer_assignments|customer_assignments_organization_id_consultant_id_fkey|f|FOREIGN KEY (organization_id, consultant_id) REFERENCES sales_coach.consultants(organization_id, id)
+customer_assignments|customer_assignments_organization_id_customer_id_fkey|f|FOREIGN KEY (organization_id, customer_id) REFERENCES sales_coach.customers(organization_id, id)
+customer_assignments|customer_assignments_organization_id_customer_id_tstzrange_excl|x|EXCLUDE USING gist (organization_id WITH =, customer_id WITH =, tstzrange(valid_from, valid_until, '[)'::text) WITH &&)
+customer_assignments|customer_assignments_organization_id_fkey|f|FOREIGN KEY (organization_id) REFERENCES sales_coach.organizations(id)
+customer_assignments|customer_assignments_pkey|p|PRIMARY KEY (id)
+customer_followups|customer_followups_check|c|CHECK (((status <> 'resolved'::text) OR (resolved_at IS NOT NULL)))
+customer_followups|customer_followups_organization_id_consultant_id_fkey|f|FOREIGN KEY (organization_id, consultant_id) REFERENCES sales_coach.consultants(organization_id, id)
+customer_followups|customer_followups_organization_id_customer_id_fkey|f|FOREIGN KEY (organization_id, customer_id) REFERENCES sales_coach.customers(organization_id, id)
+customer_followups|customer_followups_organization_id_fkey|f|FOREIGN KEY (organization_id) REFERENCES sales_coach.organizations(id)
+customer_followups|customer_followups_pkey|p|PRIMARY KEY (id)
+customer_followups|customer_followups_status_check|c|CHECK ((status = ANY (ARRAY['open'::text, 'resolved'::text, 'cancelled'::text])))
+customers|customers_organization_id_external_code_key|u|UNIQUE (organization_id, external_code)
+customers|customers_organization_id_fkey|f|FOREIGN KEY (organization_id) REFERENCES sales_coach.organizations(id)
+customers|customers_organization_id_id_key|u|UNIQUE (organization_id, id)
+customers|customers_pkey|p|PRIMARY KEY (id)
+customers|customers_purchase_cycle_days_check|c|CHECK ((purchase_cycle_days > 0))
+discount_policies|discount_policies_check|c|CHECK (((valid_until IS NULL) OR (valid_until > valid_from)))
+discount_policies|discount_policies_check1|c|CHECK (((max_order_amount IS NULL) OR (max_order_amount >= min_order_amount)))
+discount_policies|discount_policies_currency_check|c|CHECK ((currency ~ '^[A-Z]{3}$'::text))
+discount_policies|discount_policies_discount_basis_check|c|CHECK ((discount_basis = 'gross_merchandise'::text))
+discount_policies|discount_policies_max_discount_pct_check|c|CHECK (((max_discount_pct >= (0)::numeric) AND (max_discount_pct <= (100)::numeric)))
+discount_policies|discount_policies_min_order_amount_check|c|CHECK ((min_order_amount >= (0)::numeric))
+discount_policies|discount_policies_organization_id_customer_id_fkey|f|FOREIGN KEY (organization_id, customer_id) REFERENCES sales_coach.customers(organization_id, id)
+discount_policies|discount_policies_organization_id_fkey|f|FOREIGN KEY (organization_id) REFERENCES sales_coach.organizations(id)
+discount_policies|discount_policies_organization_id_supplier_id_fkey|f|FOREIGN KEY (organization_id, supplier_id) REFERENCES sales_coach.suppliers(organization_id, id)
+discount_policies|discount_policies_organization_id_supplier_id_product_id_fkey|f|FOREIGN KEY (organization_id, supplier_id, product_id) REFERENCES sales_coach.products(organization_id, supplier_id, id)
+discount_policies|discount_policies_pkey|p|PRIMARY KEY (id)
+organizations|organizations_currency_check|c|CHECK ((currency ~ '^[A-Z]{3}$'::text))
+organizations|organizations_name_check|c|CHECK ((btrim(name) <> ''::text))
+organizations|organizations_pkey|p|PRIMARY KEY (id)
+products|products_organization_id_fkey|f|FOREIGN KEY (organization_id) REFERENCES sales_coach.organizations(id)
+products|products_organization_id_id_key|u|UNIQUE (organization_id, id)
+products|products_organization_id_sku_key|u|UNIQUE (organization_id, sku)
+products|products_organization_id_supplier_id_fkey|f|FOREIGN KEY (organization_id, supplier_id) REFERENCES sales_coach.suppliers(organization_id, id)
+products|products_organization_id_supplier_id_id_key|u|UNIQUE (organization_id, supplier_id, id)
+products|products_pkey|p|PRIMARY KEY (id)
+sale_items|sale_items_check|c|CHECK (((discount_amount >= (0)::numeric) AND (discount_amount <= round((quantity * unit_price), 2))))
+sale_items|sale_items_line_number_check|c|CHECK ((line_number > 0))
+sale_items|sale_items_organization_id_fkey|f|FOREIGN KEY (organization_id) REFERENCES sales_coach.organizations(id)
+sale_items|sale_items_organization_id_product_id_fkey|f|FOREIGN KEY (organization_id, product_id) REFERENCES sales_coach.products(organization_id, id)
+sale_items|sale_items_organization_id_sale_id_fkey|f|FOREIGN KEY (organization_id, sale_id) REFERENCES sales_coach.sales(organization_id, id)
+sale_items|sale_items_organization_id_sale_id_line_number_key|u|UNIQUE (organization_id, sale_id, line_number)
+sale_items|sale_items_pkey|p|PRIMARY KEY (id)
+sale_items|sale_items_quantity_check|c|CHECK ((quantity > (0)::numeric))
+sale_items|sale_items_unit_price_check|c|CHECK ((unit_price >= (0)::numeric))
+sales|sales_check|c|CHECK (((discount_amount >= (0)::numeric) AND (discount_amount <= gross_amount)))
+sales|sales_check1|c|CHECK (((status <> 'invoiced'::text) OR (invoiced_at IS NOT NULL)))
+sales|sales_currency_check|c|CHECK ((currency ~ '^[A-Z]{3}$'::text))
+sales|sales_freight_amount_check|c|CHECK ((freight_amount >= (0)::numeric))
+sales|sales_gross_amount_check|c|CHECK ((gross_amount >= (0)::numeric))
+sales|sales_organization_id_consultant_id_fkey|f|FOREIGN KEY (organization_id, consultant_id) REFERENCES sales_coach.consultants(organization_id, id)
+sales|sales_organization_id_customer_id_fkey|f|FOREIGN KEY (organization_id, customer_id) REFERENCES sales_coach.customers(organization_id, id)
+sales|sales_organization_id_external_code_key|u|UNIQUE (organization_id, external_code)
+sales|sales_organization_id_fkey|f|FOREIGN KEY (organization_id) REFERENCES sales_coach.organizations(id)
+sales|sales_organization_id_id_key|u|UNIQUE (organization_id, id)
+sales|sales_pkey|p|PRIMARY KEY (id)
+sales|sales_status_check|c|CHECK ((status = ANY (ARRAY['draft'::text, 'invoiced'::text, 'cancelled'::text])))
+sales|sales_tax_amount_check|c|CHECK ((tax_amount >= (0)::numeric))
+sales_goals|sales_goals_check|c|CHECK ((ends_on > starts_on))
+sales_goals|sales_goals_currency_check|c|CHECK ((currency ~ '^[A-Z]{3}$'::text))
+sales_goals|sales_goals_metric_check|c|CHECK ((metric = 'net_revenue'::text))
+sales_goals|sales_goals_organization_id_consultant_id_fkey|f|FOREIGN KEY (organization_id, consultant_id) REFERENCES sales_coach.consultants(organization_id, id)
+sales_goals|sales_goals_organization_id_consultant_id_metric_currency__excl|x|EXCLUDE USING gist (organization_id WITH =, consultant_id WITH =, metric WITH =, currency WITH =, daterange(starts_on, ends_on, '[)'::text) WITH &&)
+sales_goals|sales_goals_organization_id_fkey|f|FOREIGN KEY (organization_id) REFERENCES sales_coach.organizations(id)
+sales_goals|sales_goals_pkey|p|PRIMARY KEY (id)
+sales_goals|sales_goals_target_amount_check|c|CHECK ((target_amount >= (0)::numeric))
+sales_returns|sales_returns_net_amount_check|c|CHECK ((net_amount > (0)::numeric))
+sales_returns|sales_returns_organization_id_external_code_key|u|UNIQUE (organization_id, external_code)
+sales_returns|sales_returns_organization_id_fkey|f|FOREIGN KEY (organization_id) REFERENCES sales_coach.organizations(id)
+sales_returns|sales_returns_organization_id_sale_id_fkey|f|FOREIGN KEY (organization_id, sale_id) REFERENCES sales_coach.sales(organization_id, id)
+sales_returns|sales_returns_pkey|p|PRIMARY KEY (id)
+sales_returns|sales_returns_status_check|c|CHECK ((status = ANY (ARRAY['draft'::text, 'posted'::text, 'cancelled'::text])))
+suppliers|suppliers_organization_id_external_code_key|u|UNIQUE (organization_id, external_code)
+suppliers|suppliers_organization_id_fkey|f|FOREIGN KEY (organization_id) REFERENCES sales_coach.organizations(id)
+suppliers|suppliers_organization_id_id_key|u|UNIQUE (organization_id, id)
+suppliers|suppliers_pkey|p|PRIMARY KEY (id)
+visits|visits_check|c|CHECK (((ends_at IS NULL) OR (ends_at > starts_at)))
+visits|visits_organization_id_consultant_id_fkey|f|FOREIGN KEY (organization_id, consultant_id) REFERENCES sales_coach.consultants(organization_id, id)
+visits|visits_organization_id_customer_id_fkey|f|FOREIGN KEY (organization_id, customer_id) REFERENCES sales_coach.customers(organization_id, id)
+visits|visits_organization_id_fkey|f|FOREIGN KEY (organization_id) REFERENCES sales_coach.organizations(id)
+visits|visits_pkey|p|PRIMARY KEY (id)
+visits|visits_status_check|c|CHECK ((status = ANY (ARRAY['scheduled'::text, 'confirmed'::text, 'in_progress'::text, 'completed'::text, 'cancelled'::text])))
+(87 rows)
+INDEXES
+tablename|indexname|indexdef
+consultants|consultants_organization_id_auth_issuer_auth_subject_key|CREATE UNIQUE INDEX consultants_organization_id_auth_issuer_auth_subject_key ON sales_coach.consultants USING btree (organization_id, auth_issuer, auth_subject)
+consultants|consultants_organization_id_id_key|CREATE UNIQUE INDEX consultants_organization_id_id_key ON sales_coach.consultants USING btree (organization_id, id)
+consultants|consultants_pkey|CREATE UNIQUE INDEX consultants_pkey ON sales_coach.consultants USING btree (id)
+customer_assignments|assignments_consultant_idx|CREATE INDEX assignments_consultant_idx ON sales_coach.customer_assignments USING btree (organization_id, consultant_id, customer_id)
+customer_assignments|customer_assignments_organization_id_customer_id_tstzrange_excl|CREATE INDEX customer_assignments_organization_id_customer_id_tstzrange_excl ON sales_coach.customer_assignments USING gist (organization_id, customer_id, tstzrange(valid_from, valid_until, '[)'::text))
+customer_assignments|customer_assignments_pkey|CREATE UNIQUE INDEX customer_assignments_pkey ON sales_coach.customer_assignments USING btree (id)
+customer_followups|customer_followups_pkey|CREATE UNIQUE INDEX customer_followups_pkey ON sales_coach.customer_followups USING btree (id)
+customer_followups|followups_customer_idx|CREATE INDEX followups_customer_idx ON sales_coach.customer_followups USING btree (organization_id, customer_id, due_at) WHERE (status = 'open'::text)
+customers|customers_name_idx|CREATE INDEX customers_name_idx ON sales_coach.customers USING btree (organization_id, lower(name))
+customers|customers_organization_id_external_code_key|CREATE UNIQUE INDEX customers_organization_id_external_code_key ON sales_coach.customers USING btree (organization_id, external_code)
+customers|customers_organization_id_id_key|CREATE UNIQUE INDEX customers_organization_id_id_key ON sales_coach.customers USING btree (organization_id, id)
+customers|customers_pkey|CREATE UNIQUE INDEX customers_pkey ON sales_coach.customers USING btree (id)
+discount_policies|discount_policies_pkey|CREATE UNIQUE INDEX discount_policies_pkey ON sales_coach.discount_policies USING btree (id)
+discount_policies|policies_supplier_idx|CREATE INDEX policies_supplier_idx ON sales_coach.discount_policies USING btree (organization_id, supplier_id, valid_from) WHERE active
+organizations|organizations_pkey|CREATE UNIQUE INDEX organizations_pkey ON sales_coach.organizations USING btree (id)
+products|products_organization_id_id_key|CREATE UNIQUE INDEX products_organization_id_id_key ON sales_coach.products USING btree (organization_id, id)
+products|products_organization_id_sku_key|CREATE UNIQUE INDEX products_organization_id_sku_key ON sales_coach.products USING btree (organization_id, sku)
+products|products_organization_id_supplier_id_id_key|CREATE UNIQUE INDEX products_organization_id_supplier_id_id_key ON sales_coach.products USING btree (organization_id, supplier_id, id)
+products|products_pkey|CREATE UNIQUE INDEX products_pkey ON sales_coach.products USING btree (id)
+products|products_supplier_idx|CREATE INDEX products_supplier_idx ON sales_coach.products USING btree (organization_id, supplier_id)
+sale_items|items_product_idx|CREATE INDEX items_product_idx ON sales_coach.sale_items USING btree (organization_id, product_id)
+sale_items|sale_items_organization_id_sale_id_line_number_key|CREATE UNIQUE INDEX sale_items_organization_id_sale_id_line_number_key ON sales_coach.sale_items USING btree (organization_id, sale_id, line_number)
+sale_items|sale_items_pkey|CREATE UNIQUE INDEX sale_items_pkey ON sales_coach.sale_items USING btree (id)
+sales|sales_consultant_date_idx|CREATE INDEX sales_consultant_date_idx ON sales_coach.sales USING btree (organization_id, consultant_id, invoiced_at, customer_id) WHERE (status = 'invoiced'::text)
+sales|sales_customer_date_idx|CREATE INDEX sales_customer_date_idx ON sales_coach.sales USING btree (organization_id, customer_id, invoiced_at) WHERE (status = 'invoiced'::text)
+sales|sales_organization_id_external_code_key|CREATE UNIQUE INDEX sales_organization_id_external_code_key ON sales_coach.sales USING btree (organization_id, external_code)
+sales|sales_organization_id_id_key|CREATE UNIQUE INDEX sales_organization_id_id_key ON sales_coach.sales USING btree (organization_id, id)
+sales|sales_pkey|CREATE UNIQUE INDEX sales_pkey ON sales_coach.sales USING btree (id)
+sales_goals|sales_goals_organization_id_consultant_id_metric_currency__excl|CREATE INDEX sales_goals_organization_id_consultant_id_metric_currency__excl ON sales_coach.sales_goals USING gist (organization_id, consultant_id, metric, currency, daterange(starts_on, ends_on, '[)'::text))
+sales_goals|sales_goals_pkey|CREATE UNIQUE INDEX sales_goals_pkey ON sales_coach.sales_goals USING btree (id)
+sales_returns|returns_sale_idx|CREATE INDEX returns_sale_idx ON sales_coach.sales_returns USING btree (organization_id, sale_id, recognized_at)
+sales_returns|sales_returns_organization_id_external_code_key|CREATE UNIQUE INDEX sales_returns_organization_id_external_code_key ON sales_coach.sales_returns USING btree (organization_id, external_code)
+sales_returns|sales_returns_pkey|CREATE UNIQUE INDEX sales_returns_pkey ON sales_coach.sales_returns USING btree (id)
+suppliers|suppliers_name_idx|CREATE INDEX suppliers_name_idx ON sales_coach.suppliers USING btree (organization_id, lower(name))
+suppliers|suppliers_organization_id_external_code_key|CREATE UNIQUE INDEX suppliers_organization_id_external_code_key ON sales_coach.suppliers USING btree (organization_id, external_code)
+suppliers|suppliers_organization_id_id_key|CREATE UNIQUE INDEX suppliers_organization_id_id_key ON sales_coach.suppliers USING btree (organization_id, id)
+suppliers|suppliers_pkey|CREATE UNIQUE INDEX suppliers_pkey ON sales_coach.suppliers USING btree (id)
+visits|visits_next_idx|CREATE INDEX visits_next_idx ON sales_coach.visits USING btree (organization_id, consultant_id, starts_at, id) WHERE (status = ANY (ARRAY['scheduled'::text, 'confirmed'::text]))
+visits|visits_pkey|CREATE UNIQUE INDEX visits_pkey ON sales_coach.visits USING btree (id)
+(39 rows)
+TRIGGERS
+event_object_table|trigger_name|event_manipulation|action_timing
+consultants|touch_updated_at|UPDATE|BEFORE
+customer_assignments|touch_updated_at|UPDATE|BEFORE
+customer_followups|touch_updated_at|UPDATE|BEFORE
+customers|touch_updated_at|UPDATE|BEFORE
+discount_policies|touch_updated_at|UPDATE|BEFORE
+organizations|touch_updated_at|UPDATE|BEFORE
+products|touch_updated_at|UPDATE|BEFORE
+sale_items|touch_updated_at|UPDATE|BEFORE
+sales|touch_updated_at|UPDATE|BEFORE
+sales_goals|touch_updated_at|UPDATE|BEFORE
+sales_returns|touch_updated_at|UPDATE|BEFORE
+suppliers|touch_updated_at|UPDATE|BEFORE
+visits|touch_updated_at|UPDATE|BEFORE
+(13 rows)
+VIEW
+pg_get_viewdef
+ SELECT sales.organization_id,
+    sales.id AS sale_id,
+    NULL::bigint AS return_id,
+    sales.customer_id,
+    sales.consultant_id,
+    sales.invoiced_at AS occurred_at,
+    sales.currency,
+    sales.net_amount AS amount,
+    'sale'::text AS event_type
+   FROM sales_coach.sales
+  WHERE sales.status = 'invoiced'::text
+UNION ALL
+ SELECT r.organization_id,
+    s.id AS sale_id,
+    r.id AS return_id,
+    s.customer_id,
+    s.consultant_id,
+    r.recognized_at AS occurred_at,
+    s.currency,
+    - r.net_amount AS amount,
+    'return'::text AS event_type
+   FROM sales_coach.sales_returns r
+     JOIN sales_coach.sales s ON s.organization_id = r.organization_id AND s.id = r.sale_id
+  WHERE r.status = 'posted'::text AND s.status = 'invoiced'::text;
+(1 row)
+EXTENSION
+extname|extversion
+btree_gist|1.7
+(1 row)
+TABLE_COUNT
+base_tables
+13
+(1 row)
+CATALOG_END
+BEGIN
+SET
+psql:/input/verify_gaps.sql:58: NOTICE:  GAP-01: cabeçalho faturado 100 e itens 40 aceites; reconciliação não garantida pelo DDL
+psql:/input/verify_gaps.sql:58: NOTICE:  GAP-02: devoluções contabilizadas 120 sobre venda 100 aceites; saldo -20
+DO
+psql:/input/verify_gaps.sql:58: NOTICE:  GAP-03: venda faturada alterada para 200 USD; devoluções passam a herdar USD
+ROLLBACK
+DO
+psql:/input/verify_gaps.sql:77: NOTICE:  ROLLBACK_CHECK: todas as tabelas estão vazias
+BEGIN
+psql:/input/schema.sql:6: NOTICE:  42710: extension "btree_gist" already exists, skipping
+LOCATION:  CreateExtension, extension.c:2151
+CREATE EXTENSION
+psql:/input/schema.sql:7: ERROR:  42P06: schema "sales_coach" already exists
+LOCATION:  NamespaceCreate, pg_namespace.c:62
+REAPPLY=EXPECTED_FAILURE exit=3 SQLSTATE=42P06
+RUN=2
+BEGIN
+CREATE EXTENSION
+CREATE SCHEMA
+SET
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+DO
+CREATE FUNCTION
+DO
+CREATE VIEW
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+COMMIT
+BEGIN
+SET
+DO
+psql:/input/verify.sql:89: NOTICE:  OK: receita, devolucoes, carteira, metas, descontos e isolamento referencial
+ROLLBACK
+BEGIN
+SET
+psql:/input/verify_gaps.sql:58: NOTICE:  GAP-01: cabeçalho faturado 100 e itens 40 aceites; reconciliação não garantida pelo DDL
+psql:/input/verify_gaps.sql:58: NOTICE:  GAP-02: devoluções contabilizadas 120 sobre venda 100 aceites; saldo -20
+DO
+psql:/input/verify_gaps.sql:58: NOTICE:  GAP-03: venda faturada alterada para 200 USD; devoluções passam a herdar USD
+ROLLBACK
+DO
+psql:/input/verify_gaps.sql:77: NOTICE:  ROLLBACK_CHECK: todas as tabelas estão vazias
+CATALOG_REPEAT=IDENTICAL
+VALIDATION=PASS
+waiting for server to shut down.... done
+server stopped
+TEARDOWN_CLUSTER=OK
+TEARDOWN_CONTAINER=OK

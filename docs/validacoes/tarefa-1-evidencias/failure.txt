@@ -1,0 +1,88 @@
+UTC=2026-12-08T00:57:39Z
+podman version 6.2.1
+IMAGE=docker.io/library/postgres@sha256:cd0e9518bda5f2ea667ff84d22795d089720c883f288e215d97ce57437e8ef37
+BASE=b8cbdd98ee7421096e9a03e1fb64d96a3c0aba70
+d1f3a0e9ed4682282254c0375d9d9a8a3387c2fa010bcd061b421c9040410f0a  /tmp/opencode/task1-failure-fixture/scripts/validate-schema.sh
+1707415b167b6892f9204616f6ea13c9d38fb886d85f790a8ed0eec8ca5f353c  /tmp/opencode/task1-failure-fixture/sql/schema.sql
+9330cbbf52f5b39670b52c2d12f183d5533cfa0b21e7c60d9ac893a4e14d6928  /tmp/opencode/task1-failure-fixture/sql/verify.sql
+d31fb8116e383ff8a9e1039f910295cfab8806d7a69ecfe7c0a4994fb967f9c5  /tmp/opencode/task1-failure-fixture/sql/inspect.sql
+00d01b348ecc796fdb6cdc9aa23c85b676b2495e8ff504088abd22a6afd80a3b  /tmp/opencode/task1-failure-fixture/sql/verify_gaps.sql
+The files belonging to this database system will be owned by user "postgres".
+This user must also own the server process.
+
+The database cluster will be initialized with locale "C".
+The default text search configuration will be set to "english".
+
+Data page checksums are disabled.
+
+creating directory /tmp/sales-coach-validation.Po8XSX/data ... ok
+creating subdirectories ... ok
+selecting dynamic shared memory implementation ... posix
+selecting default max_connections ... 100
+selecting default shared_buffers ... 128MB
+selecting default time zone ... Etc/UTC
+creating configuration files ... ok
+running bootstrap script ... ok
+performing post-bootstrap initialization ... ok
+syncing data to disk ... ok
+
+Success. You can now start the database server using:
+
+    pg_ctl -D /tmp/sales-coach-validation.Po8XSX/data -l logfile start
+
+waiting for server to start.... done
+server started
+version|current_user|current_database
+PostgreSQL 16.16 (Debian 16.16-1.pgdg12+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 12.2.0-14+deb12u1) 12.2.0, 64-bit|sales_coach_test|sales_coach_test
+(1 row)
+listen_addresses
+
+(1 row)
+port
+55432
+(1 row)
+RUN=1
+BEGIN
+CREATE EXTENSION
+CREATE SCHEMA
+SET
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+DO
+CREATE FUNCTION
+DO
+CREATE VIEW
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+COMMIT
+psql:/input/verify.sql:3: ERROR:  division by zero
+2026-12-08 00:57:40.348 UTC [20] LOG:  starting PostgreSQL 16.16 (Debian 16.16-1.pgdg12+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 12.2.0-14+deb12u1) 12.2.0, 64-bit
+2026-12-08 00:57:40.349 UTC [20] LOG:  listening on Unix socket "/tmp/sales-coach-validation.Po8XSX/socket/.s.PGSQL.55432"
+2026-12-08 00:57:40.350 UTC [23] LOG:  database system was shut down at 2026-12-08 00:57:40 UTC
+2026-12-08 00:57:40.352 UTC [20] LOG:  database system is ready to accept connections
+2026-12-08 00:57:40.602 UTC [38] ERROR:  division by zero
+2026-12-08 00:57:40.602 UTC [38] STATEMENT:  SELECT 1 / 0;
+waiting for server to shut down.... done
+server stopped
+TEARDOWN_CLUSTER=OK
+TEARDOWN_CONTAINER=OK
