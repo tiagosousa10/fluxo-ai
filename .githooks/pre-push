@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# Ativação local: git config core.hooksPath .githooks
+# PROTECTED_BRANCHES aceita nomes de branches separados por espaços.
+set -eu
+
+read -r -a protected_branches <<< "${PROTECTED_BRANCHES:-main master}"
+
+# O Git envia uma linha por referência; verificar o destino de cada uma.
+while read -r local_ref local_oid remote_ref remote_oid; do
+    for branch in "${protected_branches[@]}"; do
+        if [[ "$remote_ref" == "refs/heads/$branch" ]]; then
+            printf 'pre-push: envio direto para a branch protegida %s bloqueado. Abra um pull request.\n' "$branch" >&2
+            exit 1
+        fi
+    done
+done
