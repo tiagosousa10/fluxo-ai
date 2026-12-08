@@ -1,7 +1,9 @@
 # Decisões de descoberta — tarefa 2
 
-Registo inicial: 2026-12-08. As escolhas técnicas abaixo servem ao protótipo.
-As hipóteses comerciais precisam de confirmação escrita antes do piloto.
+Registo inicial e aceite: 2026-12-08. O utilizador confirmou por escrito na
+conversa: «ios, aceito tudo, é um produto teste». Esta confirmação aprova as
+decisões e os exemplos abaixo para o protótipo com dados sintéticos. A
+homologação para uso com dados reais mantém-se separada.
 
 A [tarefa 1](validacoes/tarefa-1.md) está integrada na `main` pelo
 [PR #2](https://github.com/tiagosousa10/fluxo-ai/pull/2). O
@@ -14,11 +16,11 @@ e os responsáveis pelos controlos da importação ainda não foram confirmados.
 | --- | --- | --- | --- |
 | SDK MCP | [`mcp==1.30.0`](https://pypi.org/project/mcp/1.30.0/), API oficial de alto nível `FastMCP`; Python 3.12 como mínimo. | Engenharia | Selecionado para o protótipo; import e chamadas reais em `stdio` e Streamable HTTP verificados em 2026-12-08. |
 | Driver PostgreSQL | [`asyncpg==0.32.0`](https://pypi.org/project/asyncpg/0.32.0/); pool assíncrono no ciclo de vida do servidor, SQL parametrizado e credencial de leitura exclusiva. | Engenharia | Selecionado; pool e round-trip de `NUMERIC`/`Decimal` verificados em PostgreSQL 16.16 em 2026-12-08. |
-| Cliente móvel | Claude para iOS/Android via conector personalizado remoto, com OAuth individual. | Produto + engenharia | Candidato com [suporte móvel documentado](https://support.claude.com/en/articles/11175166-getting-started-with-custom-connectors-using-remote-mcp); conta, versão/build do dispositivo e teste ponta a ponta pendentes. Não há pacote Python do cliente móvel a fixar. |
+| Cliente móvel | Claude para iOS via conector personalizado remoto, com OAuth individual. | Produto + engenharia | iOS confirmado pelo utilizador em 2026-12-08; [suporte móvel documentado](https://support.claude.com/en/articles/11175166-getting-started-with-custom-connectors-using-remote-mcp). Registar a versão/build instalada e testar a chamada autenticada no iPhone na tarefa 19. |
 | Identidade `stdio` | Identidade única por processo, definida por configuração confiável: organização, emissor e subject. Resolver consultor ativo; falhar no arranque se o vínculo não for único e válido. | Engenharia | Desenho proposto; chamada `stdio` observada com ferramenta sintética, ainda sem mapeamento de identidade real. |
-| Autenticação HTTP | OAuth com tokens de acesso Bearer por pessoa, TLS e `FastMCP` como servidor de recursos. Proposta de JWT de acesso assinado, se o emissor escolhido o suportar. Escopo inicial `sales:read`. | Engenharia + responsável pelo IdP, a nomear | Verificador sintético exercitado via HTTP real. Emissor, cliente OAuth, chaves e claims reais a confirmar. |
-| Fuso | `organizations.timezone` como fuso IANA; `Europe/Lisbon` no protótipo. Instantes armazenados com `timestamptz`; dias de calendário definidos em fuso local. | Engenharia + comercial | Proposta; transições de horário de verão verificadas em 2026-12-08. Fuso operacional a confirmar. |
-| Moeda | EUR para fixtures. Valores em `Decimal`, moeda ISO explícita por grupo; sem conversão implícita. Proposta: apresentar EUR com duas casas, `ROUND_HALF_UP` quando for preciso arredondar uma saída, sem re-arredondar os montantes de origem em cada agregação. | Financeiro + engenharia | Hipótese de protótipo, a homologar com RN-02/RN-03. |
+| Autenticação HTTP | OAuth com tokens de acesso Bearer por pessoa, TLS e `FastMCP` como servidor de recursos. JWT de acesso assinado se o emissor escolhido o suportar. Escopo inicial `sales:read`. | Engenharia + responsável pelo IdP, a nomear | No protótipo local, emissor de teste em `issuer.example.invalid` e tokens sintéticos, verificados via HTTP real. Emissor, cliente OAuth, chaves e claims do piloto a confirmar antes do teste iOS. |
+| Fuso | `organizations.timezone` como fuso IANA; `Europe/Lisbon` no protótipo. Instantes armazenados com `timestamptz`; dias de calendário definidos em fuso local. | Engenharia + comercial | Aceite para o protótipo; transições de horário de verão verificadas em 2026-12-08. Fuso operacional a confirmar. |
+| Moeda | EUR para fixtures. Valores em `Decimal`, moeda ISO explícita por grupo; sem conversão implícita. Apresentar EUR com duas casas, `ROUND_HALF_UP` quando for preciso arredondar uma saída, sem re-arredondar os montantes de origem em cada agregação. | Financeiro + engenharia | Aceite para o protótipo; confirmar para uso com dados reais. |
 
 `FastMCP` evita registo manual das ferramentas e deriva schemas das assinaturas;
 a API de baixo nível fica reservada para contratos que a API de alto nível
@@ -60,27 +62,28 @@ convertê-la para um instante e usar intervalos `[início, fim)`. Um dia com
 mudança de hora pode não ter 24 horas. Para a vigência de políticas de
 desconto, comparar o instante atual do servidor, sem truncar para data.
 
-## Regras comerciais para homologação
+## Regras comerciais aceites para o protótipo
 
-Em 2026-12-08 todas as linhas abaixo estão **pendentes**. Os números são
-exemplos para obter respostas, sem valor de aprovação.
+Em 2026-12-08, o utilizador aprovou por escrito os exemplos de RN-02 a RN-05
+para o produto de teste. Na última coluna ficam as confirmações que seriam
+necessárias para operar com dados reais.
 
-| Decisão e responsável proposto | Hipótese para o protótipo e exemplo | Confirmação a obter |
+| Decisão e responsável proposto | Regra de teste e exemplo | Confirmação para dados reais |
 | --- | --- | --- |
 | RN-02 — receita, impostos e frete; financeiro | Venda 100, desconto 10, imposto 18 e frete 5: receita de mercadoria 90, sem somar imposto/frete. Se a origem já entrega 90 líquidos, não deduzir 10 novamente. | Campo oficial da origem, tratamento de impostos, frete, bonificações, estornos e regime de arredondamento. |
 | RN-02 — devoluções; financeiro + integração | Em janeiro, venda líquida de 90; em fevereiro, devolução `posted` de 20: janeiro 90, fevereiro −20, saldo do intervalo 70. Rascunhos não entram. | Data de reconhecimento e tratamento de correções, devoluções parciais e limite agregado. |
-| RN-02/RN-03 — transferência de carteira; comercial + financeiro | A faturou 90; cliente passa para B. A venda continua atribuída a A; a carteira atual é revalidada. Até homologação, metas/ranking limitam eventos ao vendedor histórico **e** à carteira atual; negar histórico transferido no briefing/ciclo quando o acesso não estiver confirmado. | Separar atribuição financeira, visibilidade de compras e notas, e histórico após transferência; confirmar em que relatórios cada consultor pode ver os 90. |
+| RN-02/RN-03 — transferência de carteira; comercial + financeiro | A faturou 90; cliente passa para B. A venda continua atribuída a A; a carteira atual é revalidada. No protótipo, metas/ranking limitam eventos ao vendedor histórico **e** à carteira atual; negar histórico transferido no briefing/ciclo quando o acesso não estiver confirmado. | Separar atribuição financeira, visibilidade de compras e notas, e histórico após transferência; confirmar em que relatórios cada consultor pode ver os 90. |
 | RN-03 — metas; comercial + financeiro | Meta mensal de 100 com realizado 70: 70%, restante 30. Meta 0: percentual nulo com `zero_target`. Meta ausente: `no_data`, com realizado disponível. Não ratear metas de períodos parciais. | Período, moeda, atribuição, mínimos para consolidar metas, escala e arredondamento monetário e do percentual. |
 | RN-04 — ciclo; comercial | Compras em 1, 11 e 26 de janeiro: intervalos 10 e 15, mediana 12,5 arredondada para 13. Próxima data esperada 8 de fevereiro; a 10 de fevereiro há 2 dias de atraso. Ciclo cadastrado válido prevalece. | Regras de clientes sazonais e de transferência, calendário, quando o histórico é suficiente e a quem cabe manter o ciclo cadastrado. |
 | RN-05 — descontos; comercial + responsável por política de preços | Políticas de 5% geral e 8% específica numa base elegível de 1.000: sem precedência confirmada, `undetermined`. Se a específica prevalecer e o contexto estiver completo, teto 8% sobre a base elegível, equivalente a 80. | Precedência, acumulação, moeda de `order_amount`, condição de pagamento, base de incidência e alçada. |
 | Origem/cadência e controlos G01–G03; dados + financeiro | Dados sintéticos no protótipo. Integração e financeiro devem garantir reconciliação de itens/cabeçalho, limite das devoluções e imutabilidade financeira na camada de escrita. | Sistema fonte, frequência/atraso aceitável, responsável nominal por controlo e procedimentos de correção. |
 
-Para homologar, obter resposta escrita do comercial e do financeiro por linha,
-com nome, data, exemplo acordado e referência à ata ou confirmação. O piloto da
-tarefa 19 permanece bloqueado enquanto houver decisões impeditivas RN-02 a
-RN-05 pendentes, origem/controlo dos dados sem responsável, ou cliente móvel e
-login sem validação real. As hipóteses já identificadas permitem prototipar com
-dados sintéticos.
+O aceite do utilizador é suficiente para a descoberta do produto de teste.
+Na tarefa 19, antes de um piloto remoto, validar num iPhone a descoberta de
+ferramentas e a chamada autenticada com o emissor configurado, usando dados
+sintéticos e registando a versão instalada. Para qualquer piloto com dados
+reais, também é necessário obter homologação escrita do comercial/financeiro
+para RN-02 a RN-05 e confirmar a origem, cadência e responsáveis de G01–G03.
 
 ## Evidência técnica — 2026-12-08
 
