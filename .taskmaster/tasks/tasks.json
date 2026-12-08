@@ -74,8 +74,8 @@
             "description": "Pesquisar e selecionar versões publicadas do SDK oficial MCP (compatível com Python 3.12), do driver PostgreSQL assíncrono e do cliente móvel com suporte a Streamable HTTP.",
             "dependencies": [],
             "details": "Criar docs/decisoes.md com a secção de versões. Para cada componente (SDK MCP, driver async como asyncpg/psycopg3, cliente móvel), consultar as versões publicadas no PyPI/repositório oficial, verificar compatibilidade com Python 3.12 e Streamable HTTP, e fixar versões exatas. Indicar a API escolhida (FastMCP ou lowlevel) para as tarefas 7 e 9. Registar alternativas descartadas e justificação.",
-            "status": "pending",
-            "testStrategy": "Criar venv limpo com Python 3.12, instalar apenas as versões fixadas, confirmar import e arranque mínimo de um servidor MCP de teste; guardar o resultado como evidência no documento."
+            "status": "in-progress",
+            "testStrategy": "Criar venv limpo com Python 3.12, instalar apenas as versões fixadas, confirmar import e arranque mínimo de um servidor MCP de teste; guardar o resultado como evidência no documento. SDK e driver verificados em Python 3.12.14; evidências em docs/decisoes.md. Claude móvel é candidato: confirmar dispositivo, versão instalada e chamada Streamable HTTP autenticada antes de concluir."
           },
           {
             "id": 2,
