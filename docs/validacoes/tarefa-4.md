@@ -47,6 +47,7 @@ pytest-cov 7.1.0, coverage 7.18.0.
 | `uv run --locked --extra dev pytest` | Código 0; **42 testes** aprovados (33 novos de configuração). |
 | Cobertura do `pytest` | `config.py`: 66/66 linhas, 14/14 ramos, 100%. Total do pacote: 100%, acima do gate de 81%. `coverage.xml` gerado. |
 | `Settings(_env_file=".env.example")` e teste `test_env_example_matches_settings_fields` | Código 0; carrega `stdio`, consultor `1`, moeda `EUR`. O teste automatizado confirma que as sete variáveis do exemplo correspondem exatamente aos campos de `Settings` (nenhuma a mais, nenhuma em falta) e corre no CI. |
+| GitHub Actions — push e pull_request do PR #7 | Ambos os runs concluíram com sucesso (`48186357879` no push e `48186366320` no pull_request); o job exercitou PostgreSQL 16, `schema.sql`/`verify.sql`, Ruff e pytest, e publicou o artefacto `coverage` (862 bytes). |
 | Erro de validação com DSN inválido | `str(ValidationError)` não contém a palavra-passe nem parte dela (`hide_input_in_errors=True`). |
 | `git check-ignore .env` | Confirma `.gitignore:26`; o `.env` real não é rastreado. |
 | YAML do workflow com PyYAML | Código 0; `permissions` mínimas, service `postgres` e passos presentes. |
@@ -56,9 +57,9 @@ pytest-cov 7.1.0, coverage 7.18.0.
 
 ## Limitações e pendências
 
-- O workflow **ainda não correu no GitHub Actions**; a validação local foi feita
-  com actionlint, parsing YAML, Ruff/pytest e a mesma sequência de `psql` contra
-  PostgreSQL 16 real. O resultado do primeiro push/PR é a prova final do CI.
+- O workflow correu verde no push (`48186357879`) e no pull_request
+  (`48186366320`) do PR #7, com o artefacto `coverage` publicado. Alterações
+  futuras voltam a exercitar o CI.
 - Os testes de configuração não abrem ligação à base; a validação da camada de
   dados e do papel só de leitura pertence à tarefa 8.
 - `Settings` ainda não é consumida pelo servidor: o arranque, os transportes e o

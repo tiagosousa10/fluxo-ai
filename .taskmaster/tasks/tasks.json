@@ -165,7 +165,7 @@
         "title": "Configuração e CI",
         "description": "Implementar config.py com variáveis de ambiente e pipeline CI com PostgreSQL 16 real.",
         "details": "pydantic-settings: DATABASE_URL (credencial só leitura), BUSINESS_TZ, DEFAULT_CURRENCY, TOOL_TIMEOUT_S=8, transporte, identidade fixa para stdio (CONSULTANT_ID/AUTH_SUBJECT). Atualizar .env.example. CI (GitHub Actions) com service postgres:16, aplica schema.sql, corre ruff e pytest com cobertura, publica coverage.xml.",
-        "testStrategy": "Evidências em docs/validacoes/tarefa-4.md: 42 testes (33 de configuração) com 100% de linhas e ramos; Ruff, Ruff format e actionlint 1.7.12 sem achados; schema.sql e verify.sql passaram em PostgreSQL 16.16 local. O workflow CI foi validado localmente; a primeira execução no GitHub fica pendente no PR.",
+        "testStrategy": "Evidências em docs/validacoes/tarefa-4.md: 42 testes (33 de configuração) com 100% de linhas e ramos; Ruff, Ruff format e actionlint 1.7.12 sem achados; schema.sql e verify.sql passaram em PostgreSQL 16.16 local. CI verde no push e no pull_request do PR #7, com o artefacto coverage.xml publicado.",
         "priority": "high",
         "dependencies": [
           3
@@ -202,7 +202,7 @@
             ],
             "details": "Job em ubuntu-latest com Python 3.12 e cache de dependências. Service postgres:16 com health-check (pg_isready) e variáveis POSTGRES_*. Passos: instalar dependências fixadas; aplicar sql/schema.sql com psql -v ON_ERROR_STOP=1 (e, se aplicável, sql/verify.sql); definir DATABASE_URL para o job; executar ruff check . e ruff format --check .; executar pytest --cov=sales_coach --cov-branch --cov-report=xml --cov-fail-under=81; publicar coverage.xml com actions/upload-artifact (if: always()). Definir permissions mínimas (contents: read) e triggers em push e pull_request. Fixar versões das actions.",
             "status": "review",
-            "testStrategy": "YAML válido e actionlint 1.7.12 sem avisos; a sequência local equivalente (uv locked, Ruff, pytest, schema.sql e verify.sql) passou contra PostgreSQL 16.16 num contentor descartável. Confirmar CI verde e o artefacto coverage.xml no primeiro push/PR."
+            "testStrategy": "YAML válido e actionlint 1.7.12 sem avisos; a sequência local equivalente (uv locked, Ruff, pytest, schema.sql e verify.sql) passou contra PostgreSQL 16.16 num contentor descartável. CI verde no push e no pull_request do PR #7; artefacto coverage.xml presente."
           }
         ]
       },
