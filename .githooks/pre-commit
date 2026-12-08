@@ -11,6 +11,7 @@ if ! command -v pytest >/dev/null 2>&1; then
 fi
 
 exec pytest \
+    --cov-reset \
     --cov="$coverage_package" \
     --cov-branch \
     --cov-fail-under=81 \

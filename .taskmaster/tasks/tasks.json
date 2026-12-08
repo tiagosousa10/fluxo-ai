@@ -119,12 +119,12 @@
         "title": "Estrutura do projeto, Ruff, pytest e cobertura",
         "description": "Criar pyproject.toml, layout src/sales_coach, ferramentas de qualidade e gate de cobertura 81%.",
         "details": "Criar pyproject.toml com Python >=3.12 e dependências reproduzíveis selecionadas na tarefa 2. Configurar Ruff com alvo py312 e pytest/pytest-cov na sintaxe suportada pelas versões fixadas. Gate: pytest --cov=sales_coach --cov-branch --cov-fail-under=81, incluindo todo o pacote e módulos não exercitados, sem exclusões artificiais. Criar src/sales_coach/{server.py,config.py,tools/,contracts/,services/,repositories/,auth/} e tests/{unit,integration,contract}. Atualizar .gitignore.",
-        "testStrategy": "Executar ruff check ., ruff format --check . e pytest com sucesso num ambiente limpo.",
+        "testStrategy": "Evidências em docs/validacoes/tarefa-3.md: instalação pelo uv.lock em Python 3.12.14, Ruff, 8 testes de importação e coverage.xml verificados. Gate rejeitou módulo não importado e total combinado de 80,9524% com todos os testes verdes. O scaffold não contém lógica executável nem ramos próprios; CI e Settings pertencem à tarefa 4.",
         "priority": "high",
         "dependencies": [
           2
         ],
-        "status": "pending",
+        "status": "review",
         "subtasks": [
           {
             "id": 1,
@@ -132,7 +132,7 @@
             "description": "Criar o pyproject.toml com metadados do projeto, requires-python >=3.12 e dependências reproduzíveis (SDK MCP, driver PostgreSQL assíncrono, ferramentas de desenvolvimento) segundo as decisões da tarefa 2.",
             "dependencies": [],
             "details": "Ler docs/decisoes.md para obter as versões escolhidas. Definir [project] com name sales-coach, requires-python >=3.12, dependências de runtime com versões fixas (==) e grupo dev (ruff, pytest, pytest-cov, pytest-asyncio se necessário). Configurar o build backend (hatchling ou setuptools) com layout src. Verificar a compatibilidade entre versões criando um venv limpo e executando pip install -e .[dev].",
-            "status": "pending",
+            "status": "review",
             "testStrategy": "Criar venv limpo, executar pip install -e '.[dev]' sem conflitos e confirmar com pip check e importação de sales_coach."
           },
           {
@@ -143,7 +143,7 @@
               1
             ],
             "details": "Criar src/sales_coach/__init__.py, server.py e config.py com conteúdo mínimo válido, e os subpacotes tools/, contracts/, services/, repositories/ e auth/ cada um com __init__.py. Criar tests/unit, tests/integration e tests/contract com __init__.py ou conftest.py conforme o modo de importação do pytest. Incluir pelo menos um teste unitário simples que importe o pacote e os módulos principais, para que todo o pacote seja medido.",
-            "status": "pending",
+            "status": "review",
             "testStrategy": "Executar python -c 'import sales_coach, sales_coach.server, sales_coach.config' e pytest --collect-only para confirmar a descoberta dos testes."
           },
           {
@@ -155,7 +155,7 @@
               2
             ],
             "details": "No pyproject.toml adicionar [tool.ruff] com target-version py312, line-length e regras (E, F, I, UP, B) e [tool.ruff.format]. Configurar [tool.pytest.ini_options] com testpaths=tests e addopts --cov=sales_coach --cov-branch --cov-fail-under=81. Configurar [tool.coverage.run] com source=sales_coach e branch=true, sem omit nem exclude_lines artificiais. Atualizar .gitignore com .venv, __pycache__, .pytest_cache, .ruff_cache, .coverage, htmlcov, dist e *.egg-info, preservando as entradas existentes.",
-            "status": "pending",
+            "status": "review",
             "testStrategy": "Em ambiente limpo executar ruff check ., ruff format --check . e pytest com sucesso; confirmar que o gate falha ao reduzir a cobertura abaixo de 81%."
           }
         ]
