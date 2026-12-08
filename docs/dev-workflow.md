@@ -20,7 +20,7 @@ Todos os caminhos e comandos abaixo são relativos à raiz do repositório.
 | Registro de decisões | Decisões duradouras em `docs/decisoes.md` quando criado; contexto e evidências por tarefa no Task Master ou em `docs/validacoes/`. Memória externa é complementar, nunca a única fonte. |
 | Convenção de branches | `task/<id>-<slug>`; pedidos diretos sem ID: `chore/<slug>`. |
 | Convenção de commits | `<tipo>: <resultado>`, por exemplo `feat: consultar próxima visita`; referenciar a tarefa no corpo quando aplicável. |
-| Integração e autorização | Preparar diff e evidências; commit, push e abertura de PR apenas quando autorizados pelo utilizador ou por política explícita do projeto. Merge e publicação em produção exigem autorização explícita. |
+| Integração e autorização | Autorização permanente do utilizador em 2026-12-08: após rever o diff e concluir as verificações aplicáveis de trabalho autorizado neste projeto, criar commit na branch de trabalho, fazer push para `origin` e abrir ou atualizar o PR, sem pedir nova autorização para estas operações. Nunca fazer commit ou push diretamente na `main`. Merge e publicação em produção exigem autorização explícita. |
 
 **Não comece a execução enquanto os comandos obrigatórios estiverem indefinidos ou não puderem ser verificados no repositório.**
 Determine os comandos obrigatórios pela superfície efetivamente afetada; uma alteração documental exige revisão documental, não uma suite Python inexistente.
@@ -116,9 +116,15 @@ Quando a mudança envolver interface, dados, integrações ou operação, inclua
 
 1. Revise o diff completo e remova apenas alterações incidentais da própria tarefa.
 2. Confirme que nenhum segredo ou ficheiro local indevido foi incluído.
-3. Prepare commits coerentes segundo a convenção do projeto e crie-os quando autorizado.
-4. No ciclo de implementação do backlog, commit, push e pull request são necessários para a revisão. Execute-os quando autorizados; se faltar autorização ou remoto, registe o bloqueio e pare.
+3. Crie commits coerentes segundo a convenção do projeto, na branch de trabalho, ao abrigo da autorização permanente do contrato.
+4. Faça push da branch para `origin` e abra ou atualize o pull request para revisão, sem nova confirmação. A autorização abrange também a preparação já realizada e a tarefa 1. Se houver falha de validação, autenticação, remoto ou publicação, registe o bloqueio e pare; não apresente uma entrega apenas local como publicada.
 5. Registe no pull request os critérios atendidos e as evidências de validação; enquanto não existir PR, mantenha esse registo na tarefa.
+
+Esta autorização aplica-se à entrega do trabalho solicitado neste projeto; não
+autoriza iniciar tarefas adicionais. Quando uma tarefa depender de preparação
+ainda não integrada, publique ambas as branches e abra PRs encadeados:
+preparação → `main` e tarefa → preparação. Após integração da preparação,
+confirme a base e ajuste o PR da tarefa para `main`.
 
 O agente não deve fazer merge ou publicar em produção sem autorização explícita.
 Se a integração depender de decisão pendente, comunique “pronto para revisão” e a pendência, sem afirmar que foi integrado.

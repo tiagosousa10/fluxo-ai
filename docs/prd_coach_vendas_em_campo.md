@@ -24,7 +24,7 @@ O servidor é a fonte dos cálculos e das regras comerciais. A redação convers
 
 - Trata-se de um modelo novo, não de uma reprodução de uma base ou ERP existente.
 - O mapeamento físico das ferramentas e as decisões estão em `sql/README.md`.
-- A execução do DDL ainda precisa de validação: o teste com PostgreSQL temporário foi bloqueado por permissão no Docker. Cenários de integridade estão em `sql/verify.sql`.
+- A tarefa 1 executou o DDL e os cenários de `sql/verify.sql` em PostgreSQL 16.16 via Podman rootless, incluindo repetição numa base limpa. Evidências em `docs/validacoes/tarefa-1.md`; mapeamento e lacunas em `docs/mapeamento.md`. A revisão humana e a homologação comercial continuam pendentes.
 - As regras identificadas como propostas precisam de aprovação comercial antes de uso operacional.
 - A documentação foi pesquisada com Context7 e os exemplos do SDK oficial foram inspecionados com Octocode; as referências estão na seção 15.
 
@@ -425,7 +425,7 @@ Todas as jornadas também devem passar pelo cenário de ausência de dados, falh
 
 | Pendência / risco | Impacto | Responsável proposto / encaminhamento |
 |---|---|---|
-| Schema novo ainda sem validação de execução | DDL e consultas precisam de teste no PostgreSQL | Engenharia: executar `sql/schema.sql` e `sql/verify.sql` em banco de teste |
+| Schema executado; lacunas de importação e consultas ainda por validar | Integridade estrutural não garante reconciliação, limite agregado de devoluções ou imutabilidade | Engenharia/financeiro: rever evidências da tarefa 1 e atribuir controlos de `docs/mapeamento.md` |
 | Definição de receita e tratamento de devoluções | Metas e ranking podem divergir do ERP | Comercial/financeiro: homologar RN-02 |
 | Vínculos históricos de carteira | Pode atribuir receita ao consultor incorreto | Comercial/dados: definir atribuição e autorização |
 | Políticas de desconto sem precedência | Teto não pode ser determinado com confiança | Comercial: definir hierarquia, base e alçadas |

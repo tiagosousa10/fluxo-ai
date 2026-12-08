@@ -6,10 +6,10 @@
         "title": "Validar schema PostgreSQL e cenários de integridade",
         "description": "Executar sql/schema.sql e sql/verify.sql num PostgreSQL 16+ temporário e registar lacunas e mapeamento das ferramentas.",
         "details": "Ainda não existe implementação src nem pyproject.toml. Disponibilizar PostgreSQL 16+ de teste (Docker anteriormente bloqueado por permissão). Aplicar sql/schema.sql e sql/verify.sql com psql -v ON_ERROR_STOP=1, em banco de teste, e rever sql/README.md. Produzir docs/mapeamento.md com matriz ferramenta→tabelas, chaves de junção, cardinalidade, filtros de autorização, status, campos temporais e lacunas. Documentar a origem e cadência de atualização e quem garantirá reconciliação de itens, limite agregado de devoluções e imutabilidade financeira na importação.",
-        "testStrategy": "DDL executa sem erro; todos os cenários de verify.sql passam; documento de lacunas revisto.",
+        "testStrategy": "DDL executa sem erro; todos os cenários de verify.sql passam; documento de lacunas revisto. Evidências de 2026-12-08: docs/validacoes/tarefa-1.md e docs/validacoes/tarefa-1-evidencias/. PostgreSQL 16.16 via Podman rootless: DDL/cenários passaram em duas bases limpas, catálogo idêntico, teardown comprovado em sucesso e falha SQL. docs/mapeamento.md cobre oito ferramentas e 11 lacunas; 85 referências de colunas conferidas com o catálogo. Revisão técnica/comercial e nomeação dos responsáveis pendentes. Branch task/1-validar-schema, base b8cbdd98ee7421096e9a03e1fb64d96a3c0aba70. Commit/push/PR autorizados em 2026-12-08; entrega remota referenciada em docs/validacoes/tarefa-1.md.",
         "priority": "high",
         "dependencies": [],
-        "status": "pending",
+        "status": "review",
         "subtasks": [
           {
             "id": 1,
@@ -17,7 +17,7 @@
             "description": "Disponibilizar uma instância temporária de PostgreSQL 16 ou superior, sem usar Docker (bloqueado por permissão), com uma base de dados de teste isolada.",
             "dependencies": [],
             "details": "Verificar se existem binários locais (pacman/postgresql, psql --version). Alternativas sem Docker: instalar PostgreSQL via gestor de pacotes e correr initdb num diretório temporário (ex.: /tmp/pgtest) com pg_ctl em porta não padrão e socket local; ou usar podman rootless ou binários embutidos. Criar a base 'sales_coach_test' e um utilizador de teste. Registar versão, porta e comandos de arranque/paragem num script reproduzível fora do repositório de dados, e garantir limpeza no fim.",
-            "status": "pending",
+            "status": "review",
             "testStrategy": "Confirmar com psql -c 'select version()' que a versão é >=16 e que a ligação à base de teste funciona; verificar que o teardown remove o diretório temporário."
           },
           {
@@ -28,7 +28,7 @@
               1
             ],
             "details": "Rever primeiro sql/README.md e o conteúdo de sql/schema.sql e sql/verify.sql. Executar: psql -v ON_ERROR_STOP=1 -d sales_coach_test -f sql/schema.sql e depois -f sql/verify.sql, guardando a saída em ficheiro de log. Para cada falha, registar o erro, o cenário afetado, a causa provável e a correção sugerida (sem alterar silenciosamente os scripts, ou documentando qualquer alteração). Confirmar também idempotência recriando a base e reaplicando.",
-            "status": "pending",
+            "status": "review",
             "testStrategy": "DDL executa sem erro; todos os cenários de verify.sql passam; reexecução numa base limpa dá o mesmo resultado; log de execução arquivado."
           },
           {
@@ -39,7 +39,7 @@
               2
             ],
             "details": "Com base no schema validado (\\d+ das tabelas, constraints, índices, FKs), construir para cada ferramenta: tabelas envolvidas, chaves de junção, cardinalidade (1:1, 1:N, N:N), filtros de autorização (carteira/consultor/equipa), valores e semântica de status, campos temporais (criação, emissão, fuso, vigência) e observações sobre moeda e devoluções. Usar tabelas Markdown e referenciar nomes reais das colunas. Marcar claramente as células com hipóteses ou lacunas.",
-            "status": "pending",
+            "status": "review",
             "testStrategy": "Revisão cruzada: cada tabela e coluna citada existe no schema aplicado (verificável por consulta ao information_schema); todas as ferramentas planeadas têm linha na matriz."
           },
           {
@@ -51,7 +51,7 @@
               3
             ],
             "details": "Criar secção de lacunas com severidade e proposta de resolução (incluindo falhas do verify.sql e dados em falta para as ferramentas). Documentar origem dos dados, cadência de importação/atualização e ausência de snapshot histórico. Definir, com responsável nomeado ou a confirmar, quem garante: reconciliação de itens, limite agregado de devoluções e imutabilidade financeira na importação. Indicar o estado de cada decisão (confirmado/pendente) para alimentar a tarefa 2.",
-            "status": "pending",
+            "status": "review",
             "testStrategy": "Revisão do documento por comercial/financeiro e responsável técnico; checklist de que cada lacuna tem responsável, estado e próximo passo."
           }
         ]
