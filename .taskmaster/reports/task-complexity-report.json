@@ -1,0 +1,165 @@
+{
+	"meta": {
+		"generatedAt": "2026-12-08T00:10:32.062Z",
+		"tasksAnalyzed": 19,
+		"totalTasks": 19,
+		"analysisCount": 19,
+		"thresholdScore": 5,
+		"projectName": "Task Master",
+		"usedResearch": true
+	},
+	"complexityAnalysis": [
+		{
+			"taskId": 1,
+			"taskTitle": "Validar schema PostgreSQL e cenários de integridade",
+			"complexityScore": 5,
+			"recommendedSubtasks": 4,
+			"expansionPrompt": "Dividir em: provisionar PostgreSQL 16+ de teste sem Docker; aplicar schema.sql e verify.sql com ON_ERROR_STOP e registar falhas; produzir docs/mapeamento.md (matriz ferramenta→tabelas, junções, cardinalidade, filtros, temporais); documentar lacunas, origem/cadência dos dados e responsáveis pela reconciliação.",
+			"reasoning": "Sem código novo, mas depende de ambiente (Docker bloqueado), de análise do schema existente e de documentação detalhada com decisões de governança de dados."
+		},
+		{
+			"taskId": 2,
+			"taskTitle": "Registar decisões de descoberta (SDK, driver, cliente, auth, fuso)",
+			"complexityScore": 6,
+			"recommendedSubtasks": 4,
+			"expansionPrompt": "Dividir em: avaliar e fixar versões (SDK MCP, driver async, cliente) com verificação em venv limpo; decidir autenticação, fuso e moeda; homologar RN-02..RN-05 com comercial/financeiro; registar responsável/estado/evidência e critério de bloqueio do piloto.",
+			"reasoning": "Pouca implementação, mas depende de stakeholders externos e de pesquisa técnica de compatibilidade; decisões condicionam todas as tarefas seguintes."
+		},
+		{
+			"taskId": 3,
+			"taskTitle": "Estrutura do projeto, Ruff, pytest e cobertura",
+			"complexityScore": 3,
+			"recommendedSubtasks": 3,
+			"expansionPrompt": "Dividir em: pyproject.toml com dependências fixadas; layout src/sales_coach e tests; configuração Ruff/pytest-cov com gate 81% e .gitignore.",
+			"reasoning": "Greenfield padrão e bem conhecido; risco apenas na compatibilidade das versões fixadas."
+		},
+		{
+			"taskId": 4,
+			"taskTitle": "Configuração e CI",
+			"complexityScore": 4,
+			"recommendedSubtasks": 3,
+			"expansionPrompt": "Dividir em: config.py com pydantic-settings e validação; testes unitários da configuração e .env.example; workflow GitHub Actions com postgres:16, schema, ruff, pytest e coverage.xml.",
+			"reasoning": "Padrões comuns; complexidade moderada pelo serviço PostgreSQL no CI e validação de variáveis."
+		},
+		{
+			"taskId": 5,
+			"taskTitle": "Contratos tipados e envelope de resposta",
+			"complexityScore": 5,
+			"recommendedSubtasks": 4,
+			"expansionPrompt": "Dividir em: envelope e códigos de erro; tipos monetários (Decimal como string) e percentuais; modelos de entrada/saída por ferramenta; mapeamento de erros para sinalização MCP sem vazar informação.",
+			"reasoning": "Base de todas as ferramentas; muitas regras semânticas (null com motivo, vazio vs falha) mas lógica simples."
+		},
+		{
+			"taskId": 6,
+			"taskTitle": "Utilitários de período, relógio e paginação",
+			"complexityScore": 5,
+			"recommendedSubtasks": 3,
+			"expansionPrompt": "Dividir em: relógio injetável e resolve_period com fuso, mês/trimestre, virada de ano e validações; cursor HMAC vinculado a escopo/filtros; testes de limites e adulteração.",
+			"reasoning": "Lógica pura, mas com muitos casos-limite de datas/fusos e segurança do cursor."
+		},
+		{
+			"taskId": 7,
+			"taskTitle": "Autenticação, identidade e escopo do consultor",
+			"complexityScore": 8,
+			"recommendedSubtasks": 5,
+			"expansionPrompt": "Dividir em: identidade fixa stdio; validação de autenticação HTTP segundo o SDK; mapeamento issuer/subject→consultor e organização; revalidação de carteira por chamada incluindo transferidos; erros sem revelar existência e testes negativos com HTTP real.",
+			"reasoning": "Crítico para segurança, depende de decisões pendentes e do SDK; requer testes negativos e de rede reais."
+		},
+		{
+			"taskId": 8,
+			"taskTitle": "Camada de acesso a dados somente leitura",
+			"complexityScore": 7,
+			"recommendedSubtasks": 4,
+			"expansionPrompt": "Dividir em: pool psycopg com lifespan; execução read-only com statement_timeout e parametrização; classificação de falhas e libertação de ligações; fixtures de BD e testes de integração.",
+			"reasoning": "Gestão de pool assíncrono, timeouts e recuperação são propensos a erros; precisa de BD real nos testes."
+		},
+		{
+			"taskId": 9,
+			"taskTitle": "Servidor MCP, transportes e logging",
+			"complexityScore": 7,
+			"recommendedSubtasks": 5,
+			"expansionPrompt": "Dividir em: registo de tools com annotations; transporte stdio com stdout limpo; Streamable HTTP; logging estruturado com request_id sem dados sensíveis; timeout de 8s e CLI; teste de contrato com cliente em memória.",
+			"reasoning": "Integra SDK, dois transportes, timeouts e logging; sujeito a particularidades da versão fixada."
+		},
+		{
+			"taskId": 10,
+			"taskTitle": "RF-01/RF-02: search_customers e search_suppliers",
+			"complexityScore": 5,
+			"recommendedSubtasks": 3,
+			"expansionPrompt": "Dividir em: repositório de clientes com ILIKE escapado, carteira e cursor; repositório de fornecedores restrito; ferramentas com needs_clarification e testes de homónimos/paginação.",
+			"reasoning": "CRUD de leitura com autorização e paginação determinística; risco moderado em escape e empates."
+		},
+		{
+			"taskId": 11,
+			"taskTitle": "Serviço de receita líquida elegível",
+			"complexityScore": 8,
+			"recommendedSubtasks": 5,
+			"expansionPrompt": "Dividir em: consulta sobre revenue_events sem duplicação; separação por moeda e organização; atribuição histórica/carteira; arredondamento Decimal e frete/impostos; tratamento de falha sem total parcial e fixtures homologadas.",
+			"reasoning": "Regra financeira central e ambígua, depende de homologação, reutilizada por várias ferramentas; erros têm impacto alto."
+		},
+		{
+			"taskId": 12,
+			"taskTitle": "RF-03: get_next_visit (RN-01)",
+			"complexityScore": 4,
+			"recommendedSubtasks": 3,
+			"expansionPrompt": "Dividir em: consulta da próxima visita com ordenação determinística; pendências (in_progress e vencidas); ferramenta, reference_at e testes de cenários.",
+			"reasoning": "Consulta e regras simples, com poucos casos-limite."
+		},
+		{
+			"taskId": 13,
+			"taskTitle": "RF-05: get_sales_goal_progress (RN-03)",
+			"complexityScore": 5,
+			"recommendedSubtasks": 3,
+			"expansionPrompt": "Dividir em: leitura de metas e compatibilidade de dimensões; cálculo de atingimento/restante com casos meta ausente/zero/negativa; ferramenta e testes por moeda.",
+			"reasoning": "Cálculo simples, mas com vários casos-limite e dependência do serviço de receita."
+		},
+		{
+			"taskId": 14,
+			"taskTitle": "RF-08: get_top_customers_by_revenue (RN-06)",
+			"complexityScore": 4,
+			"recommendedSubtasks": 3,
+			"expansionPrompt": "Dividir em: agregação por cliente reutilizando o serviço de receita; ordenação/limite/grupos por moeda; ferramenta e testes de empate e saldo negativo.",
+			"reasoning": "Reutiliza o serviço de receita; lógica de ranking direta."
+		},
+		{
+			"taskId": 15,
+			"taskTitle": "Serviço de ciclo de compra e RF-06: list_overdue_customers (RN-04)",
+			"complexityScore": 7,
+			"recommendedSubtasks": 5,
+			"expansionPrompt": "Dividir em: obtenção de datas de compra elegíveis; cálculo de ciclo (cadastrado vs mediana); dias de atraso e limiar; ordenação, paginação e insufficient_history; ferramenta e testes de limites.",
+			"reasoning": "Algoritmo estatístico com várias regras, filtros e paginação sobre resultado calculado."
+		},
+		{
+			"taskId": 16,
+			"taskTitle": "RF-07: get_supplier_discount_policy (RN-05)",
+			"complexityScore": 7,
+			"recommendedSubtasks": 4,
+			"expansionPrompt": "Dividir em: seleção de políticas por vigência e escopo; precedência e deteção de conflitos; estado undetermined e contexto em falta; ferramenta e testes de cenários.",
+			"reasoning": "Regras de negócio ambíguas e dependentes de homologação, com conflito e estados explícitos."
+		},
+		{
+			"taskId": 17,
+			"taskTitle": "RF-04: get_customer_briefing",
+			"complexityScore": 7,
+			"recommendedSubtasks": 4,
+			"expansionPrompt": "Dividir em: seções de perfil/compras/categorias; composição paralela com falha isolada e status partial; oportunidades com fato de origem; tratamento de texto livre e homónimos, com testes.",
+			"reasoning": "Orquestra vários serviços, concorrência e falhas parciais; muitos contratos a integrar."
+		},
+		{
+			"taskId": 18,
+			"taskTitle": "Testes de autorização, contrato, carga e jornadas",
+			"complexityScore": 8,
+			"recommendedSubtasks": 5,
+			"expansionPrompt": "Dividir em: suites de autorização por ferramenta e transporte; testes de jornadas (sem dados, falha, não autorizado, paginação); carga com p95 e timeout; avaliação das 60 perguntas; verificação de cobertura.",
+			"reasoning": "Transversal, requer infraestrutura de carga, HTTP real e avaliação humana com LLM."
+		},
+		{
+			"taskId": 19,
+			"taskTitle": "Documentação, implantação remota e piloto",
+			"complexityScore": 8,
+			"recommendedSubtasks": 5,
+			"expansionPrompt": "Dividir em: README e diagnóstico; implantação com TLS e autenticação; monitorização de disponibilidade; integração com cliente escolhido; execução do piloto, métricas e checklist DoD.",
+			"reasoning": "Envolve infraestrutura, operação e piloto com utilizadores reais, além de dependências organizacionais."
+		}
+	]
+}

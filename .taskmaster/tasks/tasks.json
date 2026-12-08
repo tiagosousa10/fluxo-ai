@@ -1,0 +1,1105 @@
+{
+  "master": {
+    "tasks": [
+      {
+        "id": 1,
+        "title": "Validar schema PostgreSQL e cenários de integridade",
+        "description": "Executar sql/schema.sql e sql/verify.sql num PostgreSQL 16+ temporário e registar lacunas e mapeamento das ferramentas.",
+        "details": "Ainda não existe implementação src nem pyproject.toml. Disponibilizar PostgreSQL 16+ de teste (Docker anteriormente bloqueado por permissão). Aplicar sql/schema.sql e sql/verify.sql com psql -v ON_ERROR_STOP=1, em banco de teste, e rever sql/README.md. Produzir docs/mapeamento.md com matriz ferramenta→tabelas, chaves de junção, cardinalidade, filtros de autorização, status, campos temporais e lacunas. Documentar a origem e cadência de atualização e quem garantirá reconciliação de itens, limite agregado de devoluções e imutabilidade financeira na importação.",
+        "testStrategy": "DDL executa sem erro; todos os cenários de verify.sql passam; documento de lacunas revisto.",
+        "priority": "high",
+        "dependencies": [],
+        "status": "pending",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "Provisionar PostgreSQL 16+ de teste sem Docker",
+            "description": "Disponibilizar uma instância temporária de PostgreSQL 16 ou superior, sem usar Docker (bloqueado por permissão), com uma base de dados de teste isolada.",
+            "dependencies": [],
+            "details": "Verificar se existem binários locais (pacman/postgresql, psql --version). Alternativas sem Docker: instalar PostgreSQL via gestor de pacotes e correr initdb num diretório temporário (ex.: /tmp/pgtest) com pg_ctl em porta não padrão e socket local; ou usar podman rootless ou binários embutidos. Criar a base 'sales_coach_test' e um utilizador de teste. Registar versão, porta e comandos de arranque/paragem num script reproduzível fora do repositório de dados, e garantir limpeza no fim.",
+            "status": "pending",
+            "testStrategy": "Confirmar com psql -c 'select version()' que a versão é >=16 e que a ligação à base de teste funciona; verificar que o teardown remove o diretório temporário."
+          },
+          {
+            "id": 2,
+            "title": "Aplicar schema.sql e verify.sql com ON_ERROR_STOP e registar falhas",
+            "description": "Executar sql/schema.sql e sql/verify.sql na base de teste com psql -v ON_ERROR_STOP=1 e registar resultados, erros e cenários falhados.",
+            "dependencies": [
+              1
+            ],
+            "details": "Rever primeiro sql/README.md e o conteúdo de sql/schema.sql e sql/verify.sql. Executar: psql -v ON_ERROR_STOP=1 -d sales_coach_test -f sql/schema.sql e depois -f sql/verify.sql, guardando a saída em ficheiro de log. Para cada falha, registar o erro, o cenário afetado, a causa provável e a correção sugerida (sem alterar silenciosamente os scripts, ou documentando qualquer alteração). Confirmar também idempotência recriando a base e reaplicando.",
+            "status": "pending",
+            "testStrategy": "DDL executa sem erro; todos os cenários de verify.sql passam; reexecução numa base limpa dá o mesmo resultado; log de execução arquivado."
+          },
+          {
+            "id": 3,
+            "title": "Produzir docs/mapeamento.md com matriz ferramenta→tabelas",
+            "description": "Criar docs/mapeamento.md com a matriz de cada ferramenta MCP para tabelas, chaves de junção, cardinalidade, filtros de autorização, status e campos temporais.",
+            "dependencies": [
+              2
+            ],
+            "details": "Com base no schema validado (\\d+ das tabelas, constraints, índices, FKs), construir para cada ferramenta: tabelas envolvidas, chaves de junção, cardinalidade (1:1, 1:N, N:N), filtros de autorização (carteira/consultor/equipa), valores e semântica de status, campos temporais (criação, emissão, fuso, vigência) e observações sobre moeda e devoluções. Usar tabelas Markdown e referenciar nomes reais das colunas. Marcar claramente as células com hipóteses ou lacunas.",
+            "status": "pending",
+            "testStrategy": "Revisão cruzada: cada tabela e coluna citada existe no schema aplicado (verificável por consulta ao information_schema); todas as ferramentas planeadas têm linha na matriz."
+          },
+          {
+            "id": 4,
+            "title": "Documentar lacunas, origem/cadência dos dados e responsáveis pela reconciliação",
+            "description": "Registar em docs/mapeamento.md as lacunas encontradas, a origem e cadência de atualização dos dados e quem garante as reconciliações e a imutabilidade financeira.",
+            "dependencies": [
+              2,
+              3
+            ],
+            "details": "Criar secção de lacunas com severidade e proposta de resolução (incluindo falhas do verify.sql e dados em falta para as ferramentas). Documentar origem dos dados, cadência de importação/atualização e ausência de snapshot histórico. Definir, com responsável nomeado ou a confirmar, quem garante: reconciliação de itens, limite agregado de devoluções e imutabilidade financeira na importação. Indicar o estado de cada decisão (confirmado/pendente) para alimentar a tarefa 2.",
+            "status": "pending",
+            "testStrategy": "Revisão do documento por comercial/financeiro e responsável técnico; checklist de que cada lacuna tem responsável, estado e próximo passo."
+          }
+        ]
+      },
+      {
+        "id": 2,
+        "title": "Registar decisões de descoberta (SDK, driver, cliente, auth, fuso)",
+        "description": "Selecionar e documentar versão publicada do SDK MCP, driver PostgreSQL, cliente MCP, autenticação, fuso e moeda.",
+        "details": "Criar docs/decisoes.md. Selecionar e verificar versão publicada do SDK oficial MCP compatível com Python 3.12, driver PostgreSQL assíncrono, cliente móvel compatível com Streamable HTTP, autenticação, fuso e moeda. Homologar com comercial/financeiro RN-02..RN-05: receita, impostos/frete, devoluções, metas, ciclo, precedência de descontos e atribuição/autorização após transferência de carteira. Registar responsável, estado e evidência por decisão; permitir protótipo com hipóteses identificadas, mas bloquear o piloto enquanto houver decisões comerciais impeditivas pendentes.",
+        "testStrategy": "Revisão do documento; versões fixadas verificadas por instalação limpa num venv.",
+        "priority": "high",
+        "dependencies": [
+          1
+        ],
+        "status": "pending",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "Avaliar e fixar versões do SDK MCP, driver async e cliente móvel",
+            "description": "Pesquisar e selecionar versões publicadas do SDK oficial MCP (compatível com Python 3.12), do driver PostgreSQL assíncrono e do cliente móvel com suporte a Streamable HTTP.",
+            "dependencies": [],
+            "details": "Criar docs/decisoes.md com a secção de versões. Para cada componente (SDK MCP, driver async como asyncpg/psycopg3, cliente móvel), consultar as versões publicadas no PyPI/repositório oficial, verificar compatibilidade com Python 3.12 e Streamable HTTP, e fixar versões exatas. Indicar a API escolhida (FastMCP ou lowlevel) para as tarefas 7 e 9. Registar alternativas descartadas e justificação.",
+            "status": "pending",
+            "testStrategy": "Criar venv limpo com Python 3.12, instalar apenas as versões fixadas, confirmar import e arranque mínimo de um servidor MCP de teste; guardar o resultado como evidência no documento."
+          },
+          {
+            "id": 2,
+            "title": "Decidir autenticação, fuso horário e moeda",
+            "description": "Definir o mecanismo de autenticação para stdio e HTTP, o fuso horário de referência e a moeda, de forma consistente com o cliente e o SDK escolhidos.",
+            "dependencies": [
+              1
+            ],
+            "details": "Em docs/decisoes.md, decidir: identidade fixa de configuração para stdio; para HTTP, esquema (bearer/OAuth/JWT), emissor, validação de subject e mapeamento para consultor e organização, conforme o suporte do SDK e do cliente fixados. Definir o fuso (ex.: Europe/Lisbon) e tratamento de horário de verão, e a moeda (EUR) com regras de arredondamento e formato. Registar impacto nas tarefas 7, 9, 12 e 19.",
+            "status": "pending",
+            "testStrategy": "Revisão do documento por responsável técnico; prova de conceito mínima de validação de token no SDK fixado e verificação da conversão de fuso em casos de mudança de hora."
+          },
+          {
+            "id": 3,
+            "title": "Homologar RN-02..RN-05 com comercial/financeiro",
+            "description": "Obter validação das regras de negócio RN-02 a RN-05: receita, impostos/frete, devoluções, metas, ciclo, precedência de descontos e atribuição/autorização após transferência de carteira.",
+            "dependencies": [
+              2
+            ],
+            "details": "Preparar lista de questões e hipóteses por regra, com exemplos numéricos (receita líquida vs. bruta, impostos e frete, devoluções, definição de metas e ciclo, ordem de precedência de descontos, quem vê e a quem se atribui um cliente após transferência de carteira). Agendar revisão com comercial e financeiro, registar respostas, aprovações e pendências em docs/decisoes.md. Marcar hipóteses de protótipo de forma explícita enquanto não houver homologação.",
+            "status": "pending",
+            "testStrategy": "Confirmação escrita (ata ou e-mail) de cada regra por comercial/financeiro, anexada como evidência; verificação de que cada regra tem exemplo numérico validado."
+          },
+          {
+            "id": 4,
+            "title": "Registar responsável, estado, evidência e critério de bloqueio do piloto",
+            "description": "Consolidar em docs/decisoes.md uma tabela de decisões com responsável, estado e evidência, e definir o critério que bloqueia o piloto.",
+            "dependencies": [
+              1,
+              2,
+              3
+            ],
+            "details": "Criar tabela com colunas: decisão, opção escolhida, responsável, estado (proposta/hipótese/homologada), data e evidência (link, versão, ata). Definir a regra: o protótipo pode avançar com hipóteses identificadas, mas o piloto (tarefa 19) fica bloqueado enquanto houver decisões comerciais impeditivas (RN-02..RN-05) pendentes. Listar as decisões impeditivas e referenciar a verificação na tarefa 19.",
+            "status": "pending",
+            "testStrategy": "Revisão do documento completo: todas as decisões com responsável, estado e evidência; critério de bloqueio claro e verificável; versões confirmadas por instalação limpa em venv."
+          }
+        ]
+      },
+      {
+        "id": 3,
+        "title": "Estrutura do projeto, Ruff, pytest e cobertura",
+        "description": "Criar pyproject.toml, layout src/sales_coach, ferramentas de qualidade e gate de cobertura 81%.",
+        "details": "Criar pyproject.toml com Python >=3.12 e dependências reproduzíveis selecionadas na tarefa 2. Configurar Ruff com alvo py312 e pytest/pytest-cov na sintaxe suportada pelas versões fixadas. Gate: pytest --cov=sales_coach --cov-branch --cov-fail-under=81, incluindo todo o pacote e módulos não exercitados, sem exclusões artificiais. Criar src/sales_coach/{server.py,config.py,tools/,contracts/,services/,repositories/,auth/} e tests/{unit,integration,contract}. Atualizar .gitignore.",
+        "testStrategy": "Executar ruff check ., ruff format --check . e pytest com sucesso num ambiente limpo.",
+        "priority": "high",
+        "dependencies": [
+          2
+        ],
+        "status": "pending",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "Criar pyproject.toml com Python >=3.12 e dependências fixadas",
+            "description": "Criar o pyproject.toml com metadados do projeto, requires-python >=3.12 e dependências reproduzíveis (SDK MCP, driver PostgreSQL assíncrono, ferramentas de desenvolvimento) segundo as decisões da tarefa 2.",
+            "dependencies": [],
+            "details": "Ler docs/decisoes.md para obter as versões escolhidas. Definir [project] com name sales-coach, requires-python >=3.12, dependências de runtime com versões fixas (==) e grupo dev (ruff, pytest, pytest-cov, pytest-asyncio se necessário). Configurar o build backend (hatchling ou setuptools) com layout src. Verificar a compatibilidade entre versões criando um venv limpo e executando pip install -e .[dev].",
+            "status": "pending",
+            "testStrategy": "Criar venv limpo, executar pip install -e '.[dev]' sem conflitos e confirmar com pip check e importação de sales_coach."
+          },
+          {
+            "id": 2,
+            "title": "Criar layout src/sales_coach e tests",
+            "description": "Criar a estrutura de pacotes src/sales_coach com server.py, config.py e subpacotes tools, contracts, services, repositories e auth, mais tests/unit, tests/integration e tests/contract.",
+            "dependencies": [
+              1
+            ],
+            "details": "Criar src/sales_coach/__init__.py, server.py e config.py com conteúdo mínimo válido, e os subpacotes tools/, contracts/, services/, repositories/ e auth/ cada um com __init__.py. Criar tests/unit, tests/integration e tests/contract com __init__.py ou conftest.py conforme o modo de importação do pytest. Incluir pelo menos um teste unitário simples que importe o pacote e os módulos principais, para que todo o pacote seja medido.",
+            "status": "pending",
+            "testStrategy": "Executar python -c 'import sales_coach, sales_coach.server, sales_coach.config' e pytest --collect-only para confirmar a descoberta dos testes."
+          },
+          {
+            "id": 3,
+            "title": "Configurar Ruff, pytest-cov com gate de 81% e .gitignore",
+            "description": "Configurar Ruff (alvo py312), pytest e pytest-cov com gate de cobertura de 81% com branches, sem exclusões artificiais, e atualizar o .gitignore.",
+            "dependencies": [
+              1,
+              2
+            ],
+            "details": "No pyproject.toml adicionar [tool.ruff] com target-version py312, line-length e regras (E, F, I, UP, B) e [tool.ruff.format]. Configurar [tool.pytest.ini_options] com testpaths=tests e addopts --cov=sales_coach --cov-branch --cov-fail-under=81. Configurar [tool.coverage.run] com source=sales_coach e branch=true, sem omit nem exclude_lines artificiais. Atualizar .gitignore com .venv, __pycache__, .pytest_cache, .ruff_cache, .coverage, htmlcov, dist e *.egg-info, preservando as entradas existentes.",
+            "status": "pending",
+            "testStrategy": "Em ambiente limpo executar ruff check ., ruff format --check . e pytest com sucesso; confirmar que o gate falha ao reduzir a cobertura abaixo de 81%."
+          }
+        ]
+      },
+      {
+        "id": 4,
+        "title": "Configuração e CI",
+        "description": "Implementar config.py com variáveis de ambiente e pipeline CI com PostgreSQL 16 real.",
+        "details": "pydantic-settings: DATABASE_URL (credencial só leitura), BUSINESS_TZ, DEFAULT_CURRENCY, TOOL_TIMEOUT_S=8, transporte, identidade fixa para stdio (CONSULTANT_ID/AUTH_SUBJECT). Atualizar .env.example. CI (GitHub Actions) com service postgres:16, aplica schema.sql, corre ruff e pytest com cobertura, publica coverage.xml.",
+        "testStrategy": "Testes unitários de carga da config (valores válidos/inválidos); CI verde.",
+        "priority": "high",
+        "dependencies": [
+          3
+        ],
+        "status": "pending",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "Implementar config.py com pydantic-settings e validação",
+            "description": "Criar src/sales_coach/config.py com a classe Settings baseada em pydantic-settings, carregando e validando as variáveis de ambiente do servidor.",
+            "dependencies": [],
+            "details": "Definir campos: DATABASE_URL (credencial só de leitura, validar esquema postgresql), BUSINESS_TZ (validar com zoneinfo), DEFAULT_CURRENCY (código ISO de 3 letras em maiúsculas), TOOL_TIMEOUT_S com default 8 (>0), transporte (stdio|streamable-http, com validação) e identidade fixa para stdio (CONSULTANT_ID/AUTH_SUBJECT, obrigatória quando o transporte é stdio). Expor get_settings() com cache (lru_cache). Não registar nem expor a password em repr/logs (usar SecretStr ou equivalente). Respeitar o layout criado na tarefa 3 e as versões fixadas na tarefa 2.",
+            "status": "pending",
+            "testStrategy": "Importar o módulo e instanciar Settings com variáveis válidas; verificar que valores inválidos levantam ValidationError; ruff check e ruff format --check sem erros."
+          },
+          {
+            "id": 2,
+            "title": "Testes unitários da configuração e atualização do .env.example",
+            "description": "Escrever testes unitários em tests/unit para a carga da configuração (casos válidos e inválidos) e atualizar o .env.example com todas as variáveis.",
+            "dependencies": [
+              1
+            ],
+            "details": "Criar tests/unit/test_config.py usando monkeypatch para variáveis de ambiente (sem ler .env real) e limpar a cache de get_settings entre testes. Cobrir: defaults (TOOL_TIMEOUT_S=8), DATABASE_URL em falta ou inválida, BUSINESS_TZ inválido, DEFAULT_CURRENCY inválida, transporte inválido, stdio sem CONSULTANT_ID/AUTH_SUBJECT, e que o segredo não aparece em repr. Atualizar .env.example com todas as variáveis, valores de exemplo não sensíveis e comentários (indicando credencial só de leitura). Garantir que o .gitignore exclui o .env real.",
+            "status": "pending",
+            "testStrategy": "pytest tests/unit/test_config.py com --cov=sales_coach --cov-branch; config.py com cobertura de ramos elevada; verificar que todas as variáveis do .env.example correspondem aos campos de Settings."
+          },
+          {
+            "id": 3,
+            "title": "Workflow GitHub Actions com PostgreSQL 16, Ruff, pytest e coverage.xml",
+            "description": "Criar .github/workflows/ci.yml com service postgres:16 real, aplicação do schema, lint, testes com cobertura e publicação do coverage.xml.",
+            "dependencies": [
+              1,
+              2
+            ],
+            "details": "Job em ubuntu-latest com Python 3.12 e cache de dependências. Service postgres:16 com health-check (pg_isready) e variáveis POSTGRES_*. Passos: instalar dependências fixadas; aplicar sql/schema.sql com psql -v ON_ERROR_STOP=1 (e, se aplicável, sql/verify.sql); definir DATABASE_URL para o job; executar ruff check . e ruff format --check .; executar pytest --cov=sales_coach --cov-branch --cov-report=xml --cov-fail-under=81; publicar coverage.xml com actions/upload-artifact (if: always()). Definir permissions mínimas (contents: read) e triggers em push e pull_request. Fixar versões das actions.",
+            "status": "pending",
+            "testStrategy": "Validar a sintaxe do YAML (actionlint ou act, se disponível); executar localmente a sequência de comandos contra um PostgreSQL 16 temporário; confirmar CI verde num push/PR e a presença do artefacto coverage.xml."
+          }
+        ]
+      },
+      {
+        "id": 5,
+        "title": "Contratos tipados e envelope de resposta",
+        "description": "Modelos Pydantic de entrada/saída e envelope comum (status, data, as_of, sources, warnings, error...).",
+        "details": "contracts/: envelope com status (ok|partial|no_data|needs_clarification|error), data, as_of, source_updated_at, timezone, period, sources, warnings, next_cursor, request_id, error {code, message, retryable}. Códigos: INVALID_ARGUMENT, NOT_FOUND_OR_FORBIDDEN, DATA_UNAVAILABLE, TIMEOUT, POLICY_CONFLICT, INTERNAL_ERROR. Dinheiro com Decimal serializado como string e moeda. Percentuais na escala percentual (65 significa 65%); atingimento pode superar 100%, desconhecido é null com motivo. Erros de execução também usam a sinalização MCP da versão fixada. Distinguir lista vazia legítima de falha da fonte; não expor SQL, segredos ou entidades fora do escopo.",
+        "testStrategy": "Testes unitários de serialização, validação de argumentos inválidos e mapeamento de erros.",
+        "priority": "high",
+        "dependencies": [
+          3
+        ],
+        "status": "pending",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "Envelope de resposta e códigos de erro",
+            "description": "Implementar em contracts/ o envelope comum de resposta com status, data, metadados temporais e o modelo de erro com códigos fixos.",
+            "dependencies": [],
+            "details": "Criar modelos Pydantic: Envelope genérico com status (ok|partial|no_data|needs_clarification|error), data, as_of, source_updated_at, timezone, period, sources, warnings, next_cursor, request_id e error {code, message, retryable}. Definir enum de códigos: INVALID_ARGUMENT, NOT_FOUND_OR_FORBIDDEN, DATA_UNAVAILABLE, TIMEOUT, POLICY_CONFLICT, INTERNAL_ERROR. Validadores de coerência: status=error exige error; status ok/partial/no_data não permite error; no_data distingue lista vazia legítima de DATA_UNAVAILABLE (falha da fonte). Respeitar a estrutura src/sales_coach/contracts/ da tarefa 3.",
+            "status": "pending",
+            "testStrategy": "Testes unitários de construção e serialização JSON do envelope, combinações válidas/inválidas de status/error e distinção no_data vs DATA_UNAVAILABLE."
+          },
+          {
+            "id": 2,
+            "title": "Tipos monetários e percentuais",
+            "description": "Criar tipos reutilizáveis para dinheiro (Decimal serializado como string com moeda) e percentuais em escala percentual, incluindo valores desconhecidos com motivo.",
+            "dependencies": [
+              1
+            ],
+            "details": "Money: valor Decimal serializado como string + código de moeda (ISO 4217), sem float. Percentage: escala percentual (65 = 65%), sem limite superior de 100 para atingimento. Tipo para valor desconhecido: null com campo de motivo (ex.: unknown_reason) em vez de 0. Validar rejeição de float em dinheiro e NaN/Infinity. Colocar em contracts/types.py e reutilizar nos modelos de ferramentas.",
+            "status": "pending",
+            "testStrategy": "Testes de serialização (Decimal como string, sem perda de precisão), atingimento >100, null com motivo, rejeição de floats/NaN."
+          },
+          {
+            "id": 3,
+            "title": "Modelos de entrada e saída por ferramenta",
+            "description": "Definir os modelos Pydantic de argumentos e resultados de cada ferramenta MCP, usando envelope e tipos comuns.",
+            "dependencies": [
+              1,
+              2
+            ],
+            "details": "Com base no mapeamento ferramenta→tabelas (tarefa 1), criar em contracts/ um módulo por ferramenta com modelo de entrada (validação estrita: extra=forbid, limites, datas/períodos, cursor/limit de paginação) e modelo de saída (data tipada dentro do envelope). Entradas inválidas geram INVALID_ARGUMENT. Saídas não incluem SQL, segredos nem entidades fora do escopo do utilizador. Gerar JSON Schema compatível com a versão fixada do MCP.",
+            "status": "pending",
+            "testStrategy": "Testes unitários de validação de argumentos inválidos (campos extra, tipos errados, limites), round-trip de serialização e verificação do JSON Schema gerado."
+          },
+          {
+            "id": 4,
+            "title": "Mapeamento de erros para sinalização MCP sem fuga de informação",
+            "description": "Implementar a conversão de exceções internas para erro no envelope e para a sinalização de erro MCP da versão fixada, sem expor dados sensíveis.",
+            "dependencies": [
+              1
+            ],
+            "details": "Criar mapeador que traduz exceções (validação, não encontrado/sem permissão, fonte indisponível, timeout, conflito de política, inesperadas) para os códigos do envelope e define retryable. Erros de execução também usam a sinalização MCP (isError) da versão fixada, mantendo o envelope no conteúdo. Mensagens sanitizadas: nunca SQL, stack traces, segredos ou existência de entidades fora do escopo (NOT_FOUND_OR_FORBIDDEN unificado). Erros inesperados viram INTERNAL_ERROR com request_id para correlação e log interno.",
+            "status": "pending",
+            "testStrategy": "Testes unitários de mapeamento por tipo de exceção, verificação de que mensagens não contêm SQL/segredos/identificadores externos e de que isError é definido nos erros de execução."
+          }
+        ]
+      },
+      {
+        "id": 6,
+        "title": "Utilitários de período, relógio e paginação",
+        "description": "Resolver current_month/current_quarter, intervalos [início,fim), fuso e cursores opacos.",
+        "details": "Relógio injetável. Funções: resolve_period(period|start,end, tz) com mês/trimestre civil, virada de ano, máx 366 dias, início<fim, exclusividade mútua. Cursor opaco (base64 assinado/HMAC) vinculado a escopo e filtros, ordenação determinística. Limites: listas 20/100, ranking 3/100.",
+        "testStrategy": "Unitários: viradas de mês/trimestre/ano em fuso configurado, intervalos inválidos, cursor adulterado ou de outro escopo.",
+        "priority": "high",
+        "dependencies": [
+          5
+        ],
+        "status": "pending",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "Relógio injetável e resolve_period com fuso e validações",
+            "description": "Implementar abstração de relógio injetável e a função resolve_period que resolve current_month/current_quarter ou intervalo explícito start/end em intervalos [início,fim) no fuso configurado.",
+            "dependencies": [],
+            "details": "Criar interface Clock (now() em UTC) com implementação de sistema e fixa para testes. Implementar resolve_period(period|start,end, tz): current_month e current_quarter civis no fuso configurado (zoneinfo), com virada de mês/trimestre/ano; fim exclusivo. Validações: exclusividade mútua entre period e start/end, início<fim, máximo 366 dias, datas inválidas, fuso inválido. Erros tipados com códigos estáveis. Usar a configuração de fuso/decisões da tarefa 5.",
+            "status": "pending",
+            "testStrategy": "Testes unitários com relógio fixo: viradas de mês, trimestre e ano, fronteiras de fuso (DST, meia-noite local vs UTC), intervalo de 366 vs 367 dias, início>=fim, uso simultâneo de period e start/end."
+          },
+          {
+            "id": 2,
+            "title": "Cursor opaco HMAC vinculado a escopo e filtros",
+            "description": "Implementar codificação/decodificação de cursores de paginação opacos (base64 assinado com HMAC) vinculados a escopo, filtros e ordenação determinística, com limites de página.",
+            "dependencies": [
+              1
+            ],
+            "details": "Payload com posição (chave de ordenação determinística com desempate por id), hash canónico dos filtros, escopo do utilizador/autorização e versão; serializar em JSON canónico, assinar com HMAC-SHA256 usando segredo configurável, codificar em base64url. Decodificar com comparação em tempo constante e rejeitar assinatura inválida, escopo ou filtros divergentes, cursor malformado ou expirado. Aplicar limites: listas padrão 20/máx 100, ranking padrão 3/máx 100, com erro ou clamp documentado.",
+            "status": "pending",
+            "testStrategy": "Testes de ida e volta, ordenação estável sem duplicados/omissões entre páginas, e verificação dos limites padrão e máximo."
+          },
+          {
+            "id": 3,
+            "title": "Testes de limites e adulteração",
+            "description": "Criar suíte de testes abrangente para casos-limite de período/fuso e para segurança do cursor (adulteração, outro escopo, filtros alterados).",
+            "dependencies": [
+              1,
+              2
+            ],
+            "details": "Cobrir: virada de ano em Q4→Q1, fusos com DST e offsets não inteiros, 29 de fevereiro, intervalos inválidos. Para cursores: bit alterado no payload/assinatura, base64 inválido, cursor de outro escopo/utilizador, filtros diferentes, segredo diferente, versão desconhecida, truncado/vazio. Limites 20/100 e 3/100 (zero, negativo, acima do máximo). Garantir que mensagens de erro não vazam o segredo nem o payload.",
+            "status": "pending",
+            "testStrategy": "Executar pytest com cobertura; todos os casos devem passar de forma determinística usando relógio fixo e segredo de teste."
+          }
+        ]
+      },
+      {
+        "id": 7,
+        "title": "Autenticação, identidade e escopo do consultor",
+        "description": "Derivar consultor e escopo organizacional do contexto confiável para stdio e HTTP.",
+        "details": "auth/: stdio usa identidade fixa de configuração confiável; HTTP valida autenticação segundo a versão do SDK e cliente escolhidos. Mapear emissor e subject validados para consultor ativo e organização, sem aceitar escopo livre do LLM. Revalidar carteira vigente em cada chamada e agregação, incluindo clientes transferidos segundo a decisão homologada. Identidade ausente ou ambígua não concede acesso. Retornar NOT_FOUND_OR_FORBIDDEN sem revelar existência.",
+        "testStrategy": "Testes negativos: identidade ausente/inválida, carteira alheia, IDs manipulados; testes HTTP reais com transporte de rede.",
+        "priority": "high",
+        "dependencies": [
+          5,
+          4
+        ],
+        "status": "pending",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "Identidade fixa de configuração confiável para stdio",
+            "description": "Implementar em auth/ a resolução da identidade do consultor no transporte stdio a partir de configuração confiável (variáveis de ambiente/ficheiro), nunca de argumentos do LLM.",
+            "dependencies": [],
+            "details": "Criar módulo auth/stdio.py que lê o identificador do consultor e da organização da configuração do processo (pydantic-settings), valida que o consultor existe e está ativo na base e produz um objeto imutável AuthContext (consultor_id, org_id, origem='stdio'). Falhar no arranque se a identidade estiver ausente ou ambígua (mais de um consultor correspondente). Garantir que nenhuma ferramenta aceita consultor_id ou organização como parâmetro do LLM; o contexto é injetado pelo servidor.",
+            "status": "pending",
+            "testStrategy": "Testes unitários: configuração ausente, vazia, consultor inexistente/inativo e ambíguo falham fechado; contexto válido é imutável; esquema das ferramentas não expõe campos de escopo."
+          },
+          {
+            "id": 2,
+            "title": "Validação de autenticação HTTP segundo o SDK MCP",
+            "description": "Implementar a validação do token/credencial no transporte Streamable HTTP, conforme a versão do SDK MCP e o cliente móvel decididos na tarefa 2.",
+            "dependencies": [],
+            "details": "Em auth/http.py, usar o mecanismo de verificação de tokens do SDK fixado (token verifier/middleware de auth). Validar assinatura, emissor (iss), audiência, expiração e nbf via JWKS ou introspeção, com cache e limites de relógio. Rejeitar com 401 pedidos sem credencial, malformados ou inválidos, sem detalhes internos. Expor apenas issuer e subject validados ao passo seguinte. Documentar no código as hipóteses pendentes da decisão de autenticação (docs/decisoes.md).",
+            "status": "pending",
+            "testStrategy": "Testes com servidor HTTP real: sem token, token expirado, assinatura inválida, emissor/audiência errados e algoritmo 'none' devolvem 401 sem vazamento; token válido passa."
+          },
+          {
+            "id": 3,
+            "title": "Mapeamento issuer/subject para consultor ativo e organização",
+            "description": "Mapear o par emissor+subject validado para um único consultor ativo e a sua organização, sem aceitar escopo livre do LLM.",
+            "dependencies": [
+              1,
+              2
+            ],
+            "details": "Criar auth/mapping.py com consulta parametrizada à tabela de identidades (issuer, subject → consultor_id, org_id, ativo). Exigir correspondência exata e única; zero ou várias correspondências, consultor inativo ou organização divergente resultam em negação (identidade ausente/ambígua não concede acesso). Construir o AuthContext e propagá-lo por contextvar/lifespan para as ferramentas, de modo que ambos os transportes (stdio e HTTP) usem o mesmo tipo de contexto. Registar auditoria sem dados sensíveis.",
+            "status": "pending",
+            "testStrategy": "Testes de integração com PostgreSQL de teste: mapeamento único, duplicado, inativo, sem registo, mesmo subject em emissores distintos; verificar que parâmetros do LLM não alteram o contexto."
+          },
+          {
+            "id": 4,
+            "title": "Revalidação da carteira vigente por chamada e agregação",
+            "description": "Aplicar em cada chamada de ferramenta e agregação a verificação da carteira vigente do consultor, incluindo clientes transferidos conforme a decisão homologada.",
+            "dependencies": [
+              3
+            ],
+            "details": "Criar auth/scope.py com helper reutilizável que injeta o filtro de carteira vigente (vigência de datas, consultor_id, org_id) em todas as consultas e agregações, sem cache de autorização entre chamadas. Tratar clientes transferidos segundo a decisão RN homologada na tarefa 2 (atribuição/autorização após transferência), parametrizada por configuração enquanto estiver como hipótese. Verificar a pertença de cada ID de cliente/item recebido contra a carteira antes de devolver dados; nas agregações, filtrar na própria consulta e não no resultado.",
+            "status": "pending",
+            "testStrategy": "Testes de integração: cliente da carteira, alheio, transferido antes/depois da data de corte, carteira expirada entre duas chamadas, IDs manipulados e agregações que não incluem clientes alheios."
+          },
+          {
+            "id": 5,
+            "title": "Erros NOT_FOUND_OR_FORBIDDEN e testes negativos com HTTP real",
+            "description": "Uniformizar a resposta NOT_FOUND_OR_FORBIDDEN sem revelar existência e validar todos os cenários negativos através de transporte de rede real.",
+            "dependencies": [
+              2,
+              3,
+              4
+            ],
+            "details": "Definir erro único NOT_FOUND_OR_FORBIDDEN com mesma mensagem, código e forma para inexistente e não autorizado, sem diferenças de timing evidentes nem de conteúdo. Criar suite com servidor Streamable HTTP real em porta local (não apenas chamadas in-process) e cliente MCP, cobrindo identidade ausente/inválida, carteira alheia, IDs manipulados, consultor inativo, transferidos e tentativas de passar escopo via parâmetros. Garantir que logs não expõem a existência de recursos alheios ao cliente.",
+            "status": "pending",
+            "testStrategy": "Comparar respostas byte a byte entre ID inexistente e ID alheio; executar a suite HTTP real no CI; confirmar ausência de vazamento em mensagens, códigos de estado e payloads."
+          }
+        ]
+      },
+      {
+        "id": 8,
+        "title": "Camada de acesso a dados somente leitura",
+        "description": "Pool de conexões com ciclo de vida, transação read-only, timeout e repositórios base.",
+        "details": "Pool psycopg iniciado/encerrado no lifespan do servidor. Cada consulta: SET TRANSACTION READ ONLY, statement_timeout ≤ 8 s, parametrizada, filtros de carteira obrigatórios. Papel de BD apenas SELECT. Classificar falhas: indisponibilidade→DATA_UNAVAILABLE, timeout→TIMEOUT. Fixtures de BD sintéticos com transações isoladas.",
+        "testStrategy": "Integração: tentativa de escrita falha; timeout libera conexão; recuperação após indisponibilidade sem vazamento.",
+        "priority": "high",
+        "dependencies": [
+          4,
+          7
+        ],
+        "status": "pending",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "Implementar pool psycopg com ciclo de vida no lifespan",
+            "description": "Criar o módulo de pool assíncrono psycopg (AsyncConnectionPool) iniciado e encerrado no lifespan do servidor MCP, com configuração por variáveis de ambiente.",
+            "dependencies": [],
+            "details": "Usar o driver decidido na tarefa 2 e a configuração da tarefa 4. Abrir o pool no arranque (open/wait com timeout) e fechá-lo no encerramento. Parametrizar min/max de ligações, timeout de aquisição e DSN via .env (sem segredos no código). Expor um contexto/dependência para os repositórios obterem ligações. Garantir que o papel de BD configurado tem apenas SELECT (documentar o GRANT em sql/).",
+            "status": "pending",
+            "testStrategy": "Teste de integração: pool abre e fecha no lifespan sem ligações penduradas; falha de arranque com DSN inválido é reportada claramente."
+          },
+          {
+            "id": 2,
+            "title": "Execução read-only com statement_timeout e consultas parametrizadas",
+            "description": "Implementar o executor de consultas que abre transação READ ONLY, aplica statement_timeout ≤ 8 s e usa parâmetros vinculados com filtro de carteira obrigatório.",
+            "dependencies": [
+              1
+            ],
+            "details": "Em cada consulta: iniciar transação, executar SET TRANSACTION READ ONLY e SET LOCAL statement_timeout (valor configurável, limitado a 8000 ms). Aceitar apenas SQL parametrizado (placeholders, nunca interpolação). Criar repositório base que exija o identificador/escopo de carteira e rejeite chamadas sem ele. Garantir rollback/fecho da transação no fim e devolver linhas como dicionários tipados.",
+            "status": "pending",
+            "testStrategy": "Integração: INSERT/UPDATE/DELETE falham na transação read-only; consulta lenta (pg_sleep) é cancelada pelo timeout; chamada sem filtro de carteira é rejeitada; injeção via parâmetro não altera a consulta."
+          },
+          {
+            "id": 3,
+            "title": "Classificar falhas e garantir libertação de ligações",
+            "description": "Mapear exceções psycopg para erros de domínio (DATA_UNAVAILABLE, TIMEOUT) e assegurar que as ligações são sempre devolvidas ao pool.",
+            "dependencies": [
+              2
+            ],
+            "details": "Criar hierarquia de erros de domínio. Mapear OperationalError/PoolTimeout/ligação recusada para DATA_UNAVAILABLE; QueryCanceled por statement_timeout para TIMEOUT; outros erros para erro interno sem expor detalhes de SQL. Usar gestores de contexto para libertar a ligação em qualquer caminho (sucesso, erro, cancelamento). Validar ligações (check) para recuperação automática após indisponibilidade da BD e registar logs estruturados sem dados sensíveis.",
+            "status": "pending",
+            "testStrategy": "Integração: após timeout a ligação volta ao pool (contagem estável); parar/reiniciar o PostgreSQL provoca DATA_UNAVAILABLE e depois recupera sem vazamento de ligações; repetição de N falhas não esgota o pool."
+          },
+          {
+            "id": 4,
+            "title": "Fixtures de BD sintéticos e testes de integração",
+            "description": "Criar fixtures pytest com PostgreSQL de teste, dados sintéticos e transações isoladas, e a suite de integração da camada de dados.",
+            "dependencies": [
+              1,
+              2,
+              3
+            ],
+            "details": "Aplicar sql/schema.sql numa BD temporária PostgreSQL 16+ (resultado da tarefa 1) e carregar dados sintéticos de carteiras distintas. Fixtures com escopo de sessão para BD/pool e isolamento por teste (transação com rollback ou BD por teste). Criar papel de teste apenas SELECT. Organizar os testes dos cenários: escrita bloqueada, timeout liberta ligação, recuperação após indisponibilidade, isolamento entre carteiras. Integrar no pipeline com marcador de integração.",
+            "status": "pending",
+            "testStrategy": "Executar a suite completa contra BD real; verificar que os testes são repetíveis e independentes, e que a cobertura da camada de dados cumpre o gate do projeto."
+          }
+        ]
+      },
+      {
+        "id": 9,
+        "title": "Servidor MCP, transportes e logging",
+        "description": "Montar server.py com registo de tools, stdio e Streamable HTTP, request_id, logs e latência.",
+        "details": "Usar API da versão fixada (FastMCP ou lowlevel, sem misturar). Annotations readOnlyHint. Descrições em português, nomes snake_case. Logs estruturados em stderr (nunca stdout no stdio) com tool, duração, status, request_id; sem tokens nem texto de clientes. Timeout total de 8 s por tool via asyncio.timeout. Entry point CLI --transport stdio|http.",
+        "testStrategy": "Teste de contrato com cliente MCP em memória: descoberta das tools, schemas, args inválidos, encerramento; stdout limpo em stdio.",
+        "priority": "high",
+        "dependencies": [
+          5,
+          7,
+          8
+        ],
+        "status": "pending",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "Criar server.py e registar tools com annotations readOnlyHint",
+            "description": "Montar o esqueleto de server.py usando uma única API do SDK fixado (FastMCP ou lowlevel) e registar todas as tools com descrições em português e nomes snake_case.",
+            "dependencies": [],
+            "details": "Confirmar em docs/decisoes.md a versão fixada do SDK e escolher uma só API (FastMCP ou lowlevel), sem misturar. Criar src/.../server.py com função de fábrica create_server() que recebe as dependências (pool, config). Registar as tools das tarefas 5, 7 e 8 com nomes snake_case, descrições em português e annotations readOnlyHint=True (e idempotentHint/openWorldHint=False quando suportado). Garantir que os schemas de entrada derivam de tipos validados e que argumentos inválidos geram erro MCP claro sem expor detalhes internos.",
+            "status": "pending",
+            "testStrategy": "Teste unitário que lista as tools registadas e verifica nomes snake_case, descrição não vazia em português e readOnlyHint=True em todas."
+          },
+          {
+            "id": 2,
+            "title": "Implementar transporte stdio com stdout limpo",
+            "description": "Executar o servidor em stdio garantindo que apenas mensagens do protocolo MCP são escritas em stdout e que todos os logs vão para stderr.",
+            "dependencies": [
+              1
+            ],
+            "details": "Implementar run_stdio() usando o transporte stdio do SDK fixado. Configurar logging para stderr antes de qualquer import com efeitos laterais; proibir print() e qualquer escrita em stdout (verificar bibliotecas e warnings, redirecionando warnings para logging). Tratar encerramento limpo em EOF de stdin e SIGINT/SIGTERM, fechando o pool de base de dados. Documentar no código a regra de nunca escrever em stdout.",
+            "status": "pending",
+            "testStrategy": "Teste de subprocesso: iniciar o servidor em stdio, enviar initialize e tools/list, verificar que cada linha de stdout é JSON-RPC válido e que o processo termina com código 0 ao fechar stdin."
+          },
+          {
+            "id": 3,
+            "title": "Implementar transporte Streamable HTTP",
+            "description": "Expor o servidor via Streamable HTTP com endpoint MCP, configuração de host/porta e encerramento controlado.",
+            "dependencies": [
+              1
+            ],
+            "details": "Implementar run_http() com o Streamable HTTP do SDK fixado (ASGI via uvicorn), com host, porta e path configuráveis por variáveis de ambiente/CLI, ligando por omissão a 127.0.0.1. Deixar pontos de integração para o middleware de autenticação e TLS (terminação no proxy) previstos nas tarefas de autenticação e implantação, sem registar tokens. Tratar lifespan (abrir/fechar pool), validação de Origin/Host se suportada pelo SDK e shutdown gracioso.",
+            "status": "pending",
+            "testStrategy": "Teste de integração a iniciar o servidor HTTP numa porta efémera, chamar initialize, tools/list e uma tool via cliente Streamable HTTP, e verificar encerramento limpo."
+          },
+          {
+            "id": 4,
+            "title": "Logging estruturado com request_id, latência e timeout de 8 s",
+            "description": "Criar wrapper/middleware de tools que gera request_id, regista tool, duração e estado, aplica asyncio.timeout(8) e nunca regista dados sensíveis.",
+            "dependencies": [
+              1
+            ],
+            "details": "Implementar um decorador/wrapper aplicado a todas as tools: gerar request_id (uuid4) via contextvars, medir duração com time.perf_counter, aplicar async with asyncio.timeout(8) e mapear TimeoutError para erro MCP de timeout em português. Emitir uma linha JSON em stderr por chamada com campos tool, duration_ms, status (ok|erro|timeout|nao_autorizado), request_id. Aplicar filtro/redação para nunca incluir tokens, cabeçalhos Authorization, argumentos com texto de clientes ou resultados; registar apenas metadados. Tornar o timeout configurável com default 8 s.",
+            "status": "pending",
+            "testStrategy": "Testes unitários com caplog/stderr: campos obrigatórios presentes, ausência de tokens e texto de clientes, status timeout com tool simulada lenta (timeout reduzido) e request_id distinto por chamada."
+          },
+          {
+            "id": 5,
+            "title": "Entry point CLI e teste de contrato com cliente MCP em memória",
+            "description": "Criar CLI --transport stdio|http e a suite de contrato com cliente em memória cobrindo descoberta, schemas, argumentos inválidos e encerramento.",
+            "dependencies": [
+              2,
+              3,
+              4
+            ],
+            "details": "Implementar main() com argparse (--transport stdio|http, --host, --port, --log-level), registar o entry point em pyproject.toml (console script e python -m) e sair com código não zero em opções inválidas. Escrever tests/contract/test_server_contract.py usando o cliente em memória do SDK fixado: descoberta das tools, validação dos schemas JSON, readOnlyHint, argumentos inválidos devolvendo erro estruturado, timeout e encerramento limpo. Incluir verificação de stdout limpo em stdio e execução no CI.",
+            "status": "pending",
+            "testStrategy": "Suite de contrato verde no pipeline: descoberta, schemas, args inválidos, encerramento; teste do CLI com --transport inválido e verificação de stdout limpo em stdio."
+          }
+        ]
+      },
+      {
+        "id": 10,
+        "title": "RF-01/RF-02: search_customers e search_suppliers",
+        "description": "Buscas com paginação restritas ao escopo, retornando candidatos e needs_clarification.",
+        "details": "Repositórios com ILIKE parametrizado (escape de curinga), join com carteira vigente, ordenação determinística (nome, id), cursor. Retornar IDs opacos, nome e discriminadores mínimos. Homônimos → candidatos; nenhuma seleção arbitrária. Fornecedores restritos aos acessíveis.",
+        "testStrategy": "Integração com homônimos, paginação com empates, cliente de outro consultor invisível.",
+        "priority": "high",
+        "dependencies": [
+          6,
+          9
+        ],
+        "status": "pending",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "Repositório de clientes com ILIKE escapado, carteira vigente e cursor",
+            "description": "Implementar o repositório de busca de clientes com ILIKE parametrizado, escape de curingas, junção com a carteira vigente do consultor e paginação por cursor determinística.",
+            "dependencies": [],
+            "details": "Criar função de escape de %, _ e \\ com cláusula ESCAPE e parâmetros vinculados (nunca interpolação). Fazer join com a carteira vigente (datas de vigência) para restringir ao escopo do consultor autenticado (tarefas 6 e 9). Ordenar por (nome, id) e implementar cursor opaco codificando o último (nome, id) com comparação por tupla (keyset). Retornar apenas ID opaco, nome e discriminadores mínimos (ex.: cidade, documento mascarado). Buscar limite+1 para detectar próxima página.",
+            "status": "pending",
+            "testStrategy": "Testes de integração com PostgreSQL: curingas literais (%, _) tratados como texto, cliente de outro consultor invisível, cliente com carteira encerrada ausente, cursor sem duplicados nem omissões com nomes empatados."
+          },
+          {
+            "id": 2,
+            "title": "Repositório de fornecedores restrito aos acessíveis",
+            "description": "Implementar o repositório de busca de fornecedores com ILIKE escapado, restrito aos fornecedores acessíveis ao utilizador, com ordenação determinística e cursor.",
+            "dependencies": [
+              1
+            ],
+            "details": "Reutilizar o utilitário de escape e a codificação de cursor do repositório de clientes. Aplicar o filtro de autorização conforme o mapeamento da tarefa 1 e as regras da tarefa 6 para definir fornecedores acessíveis. Ordenação por (nome, id) com paginação keyset; retornar ID opaco, nome e discriminadores mínimos. Não expor fornecedores fora do escopo mesmo com correspondência exata de nome.",
+            "status": "pending",
+            "testStrategy": "Integração: fornecedor inacessível nunca retornado, escape de curingas, paginação estável com empates de nome, cursor inválido rejeitado com erro controlado."
+          },
+          {
+            "id": 3,
+            "title": "Ferramentas search_customers/search_suppliers com needs_clarification e testes",
+            "description": "Expor as ferramentas MCP search_customers e search_suppliers, devolvendo candidatos e needs_clarification em caso de homónimos, sem seleção arbitrária, com testes de homónimos e paginação.",
+            "dependencies": [
+              1,
+              2
+            ],
+            "details": "Validar entradas (termo mínimo, limite máximo, cursor) e chamar os repositórios. Quando houver mais de um candidato correspondente, retornar status needs_clarification com a lista de candidatos e discriminadores; com resultado único, retornar o candidato; sem resultados, retornar lista vazia explícita. Incluir next_cursor na resposta. Nunca escolher automaticamente entre homónimos. Tratar o termo de busca como dado, sem interpretá-lo como instrução. Registar erros sem vazar dados sensíveis.",
+            "status": "pending",
+            "testStrategy": "Integração ponta a ponta das ferramentas: homónimos geram needs_clarification, paginação com empates sem repetições, cliente de outro consultor invisível, termos com curingas e texto malicioso tratados como dado, validação de entradas inválidas."
+          }
+        ]
+      },
+      {
+        "id": 11,
+        "title": "Serviço de receita líquida elegível",
+        "description": "Implementar RN-02 de forma reutilizável, sem duplicação por joins de itens.",
+        "details": "Usar sales_coach.revenue_events: vendas faturadas já líquidas de desconto e devoluções contabilizadas já negativas, cada evento na sua data. Somar amount uma única vez, sem voltar a subtrair descontos/devoluções e sem multiplicar valores por joins de itens. Separar moedas, aplicar organização, carteira autorizada e atribuição histórica homologada; Decimal com arredondamento documentado. Frete e impostos separados conforme proposta do schema. Marcar indicador como não-oficial até homologação. Uma falha financeira não produz total parcial definitivo.",
+        "testStrategy": "Fixtures homologadas: múltiplos itens sem duplicação, devolução parcial noutro período, cancelado, moedas distintas.",
+        "priority": "high",
+        "dependencies": [
+          8,
+          6
+        ],
+        "status": "pending",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "Consulta sobre revenue_events sem duplicação por joins de itens",
+            "description": "Implementar a consulta base no repositório sobre sales_coach.revenue_events, somando amount uma única vez por evento na respetiva data, sem joins a itens que multipliquem valores.",
+            "dependencies": [],
+            "details": "Criar src/sales_coach/repositories/revenue_repository.py com consulta parametrizada (período, organização) sobre revenue_events. Vendas faturadas já líquidas de desconto e devoluções já negativas: somar amount diretamente, sem voltar a subtrair descontos/devoluções. Cada evento conta na sua própria data (devolução noutro período afeta esse período). Excluir cancelados conforme status. Evitar joins a tabelas de itens; se necessários, usar agregação prévia ou EXISTS. Usar o driver assíncrono escolhido na tarefa 2 e a estrutura da tarefa 3.",
+            "status": "pending",
+            "testStrategy": "Teste de integração com PostgreSQL real: venda com múltiplos itens soma uma só vez; devolução parcial noutro período; evento cancelado excluído."
+          },
+          {
+            "id": 2,
+            "title": "Separação por moeda e organização",
+            "description": "Garantir que os totais são agrupados por moeda e restritos à organização, sem nunca somar moedas distintas entre si.",
+            "dependencies": [
+              1
+            ],
+            "details": "Estender a consulta/serviço em src/sales_coach/services/net_revenue.py para devolver um total por moeda (dict ou lista de objetos tipados em contracts/) em vez de um escalar único. Filtrar sempre por organização do contexto autenticado. Não converter moedas sem taxa homologada; documentar esta limitação. Usar DEFAULT_CURRENCY da config apenas como apresentação/predefinição, não para fundir valores.",
+            "status": "pending",
+            "testStrategy": "Fixtures com duas moedas e duas organizações: totais separados por moeda e sem fuga entre organizações."
+          },
+          {
+            "id": 3,
+            "title": "Atribuição histórica e carteira autorizada",
+            "description": "Aplicar o filtro de carteira autorizada do consultor e a atribuição histórica homologada (RN-02/RN-05), incluindo cenários de transferência de carteira.",
+            "dependencies": [
+              1,
+              2
+            ],
+            "details": "Integrar o módulo auth/ (tarefa 6) e a atribuição de tarefa 8: restringir eventos à carteira autorizada do consultor e usar a atribuição histórica na data do evento, não a atual. Se a regra de atribuição pós-transferência ainda não estiver homologada (tarefa 2), aplicar a hipótese documentada e assinalar no resultado. Marcar o indicador com flag oficial=False até homologação, com campo explícito no contrato de resposta. Garantir que a atribuição não duplica eventos (uma linha por evento).",
+            "status": "pending",
+            "testStrategy": "Fixtures: cliente transferido entre consultores, evento antes/depois da transferência, consultor sem autorização sobre o cliente; verificar indicador não-oficial."
+          },
+          {
+            "id": 4,
+            "title": "Arredondamento Decimal e separação de frete/impostos",
+            "description": "Usar Decimal com regra de arredondamento documentada e expor frete e impostos separadamente conforme a proposta do schema.",
+            "dependencies": [
+              1,
+              2
+            ],
+            "details": "Usar decimal.Decimal em todo o serviço (nunca float), com contexto/quantize explícito (ex.: ROUND_HALF_UP a 2 casas por moeda) definido numa constante documentada em docs/decisoes.md. Retornar frete e impostos como componentes separados da receita líquida, conforme a proposta do schema; não os incluir no total elegível salvo decisão homologada. Arredondar apenas no fim da agregação para evitar erro acumulado.",
+            "status": "pending",
+            "testStrategy": "Testes unitários de arredondamento nos limites (0.005, negativos), soma de muitos valores sem erro de ponto flutuante, frete/impostos fora do total."
+          },
+          {
+            "id": 5,
+            "title": "Tratamento de falhas sem total parcial e fixtures homologadas",
+            "description": "Garantir que qualquer falha financeira produz erro explícito e não um total parcial definitivo, e consolidar fixtures homologadas da regra.",
+            "dependencies": [
+              1,
+              2,
+              3,
+              4
+            ],
+            "details": "No serviço, envolver a consulta num tratamento que converte timeouts (TOOL_TIMEOUT_S), erros de BD ou dados inconsistentes numa exceção de domínio/erro estruturado, sem devolver somas parciais. Criar tests/fixtures com cenários homologados com o comercial/financeiro: múltiplos itens sem duplicação, devolução parcial noutro período, cancelado, moedas distintas, transferência de carteira. Documentar a regra RN-02 e estado de homologação, com cobertura alinhada ao gate de 81%.",
+            "status": "pending",
+            "testStrategy": "Simular falha de repositório/timeout e verificar erro sem total; executar suite de fixtures homologadas e confirmar cobertura do módulo."
+          }
+        ]
+      },
+      {
+        "id": 12,
+        "title": "RF-03: get_next_visit (RN-01)",
+        "description": "Selecionar a próxima visita elegível e listar pendências separadas.",
+        "details": "Status scheduled/confirmed, início ≥ referência, ordenar por início e id. in_progress e agendados vencidos como pendências. Sem visita → no_data. Incluir cliente, local, objetivo, pendências anteriores e fuso. reference_at opcional com aviso de limitação retroativa.",
+        "testStrategy": "Cenários: empate, cancelada, vencida, agenda vazia, visita de outro consultor.",
+        "priority": "high",
+        "dependencies": [
+          10
+        ],
+        "status": "pending",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "Consulta da próxima visita elegível com ordenação determinística",
+            "description": "Implementar a consulta SQL/repositório que seleciona a próxima visita do consultor autenticado com status scheduled ou confirmed e início ≥ referência.",
+            "dependencies": [],
+            "details": "Filtrar por consultor autorizado (nunca visitas de outro consultor), status IN ('scheduled','confirmed') e início ≥ referência (por omissão, now()). Ordenar por início ASC e id ASC para desempate determinístico, LIMIT 1. Fazer junção com cliente e local; devolver objetivo e fuso horário da visita. Sem resultados devolver estado no_data. Usar o driver assíncrono e as tabelas mapeadas na tarefa 10.",
+            "status": "pending",
+            "testStrategy": "Testes de integração com BD de teste: empate de início resolvido por id, visita cancelada ignorada, agenda vazia → no_data, visita de outro consultor excluída."
+          },
+          {
+            "id": 2,
+            "title": "Pendências separadas: in_progress e agendados vencidos",
+            "description": "Implementar a listagem de pendências anteriores, distinta da próxima visita, incluindo visitas in_progress e agendadas/confirmadas já vencidas.",
+            "dependencies": [
+              1
+            ],
+            "details": "Consulta separada para o mesmo consultor: status = 'in_progress' ou (status IN ('scheduled','confirmed') com início < referência). Ordenar por início e id, com limite razoável e indicação de truncagem. Devolver id, cliente, local, início, status e motivo da pendência (in_progress ou vencida). Garantir que a próxima visita nunca aparece duplicada nas pendências.",
+            "status": "pending",
+            "testStrategy": "Testes: visita vencida listada, in_progress listada, cancelada/concluída excluída, ausência de duplicação com a próxima visita, outro consultor excluído."
+          },
+          {
+            "id": 3,
+            "title": "Ferramenta MCP get_next_visit, reference_at e testes de cenários",
+            "description": "Expor a ferramenta get_next_visit com parâmetro opcional reference_at, aviso de limitação retroativa e suíte de testes dos cenários.",
+            "dependencies": [
+              1,
+              2
+            ],
+            "details": "Registar a ferramenta com schema de entrada (reference_at ISO 8601 opcional, validado e com fuso). Compor a resposta: próxima visita (cliente, local, objetivo, fuso), pendências anteriores e status ok/no_data. Quando reference_at for informado e no passado, incluir aviso de que não existe snapshot histórico e o resultado reflete o estado atual dos dados. Tratar erros de validação e falha da fonte com mensagens claras.",
+            "status": "pending",
+            "testStrategy": "Testes de contrato da ferramenta e cenários: empate, cancelada, vencida, agenda vazia, visita de outro consultor, reference_at inválido e retroativo com aviso."
+          }
+        ]
+      },
+      {
+        "id": 13,
+        "title": "RF-05: get_sales_goal_progress (RN-03)",
+        "description": "Calcular atingimento e restante contra a meta, tratando meta ausente, zero e negativa.",
+        "details": "Padrão current_month; metric net_revenue. atingimento=realizado/meta*100 se meta>0; restante=max(meta-realizado,0); sem meta → no_data com percentual null; zero → reason zero_target; negativa → inconsistência de dados (erro/warning). Somar metas só se dimensões compatíveis; sem rateio. Usa serviço de receita (por moeda).",
+        "testStrategy": "Unitários e integração: 100.000 vs 65.000 → 65%/35.000; meta zero, ausente, negativa, acima da meta.",
+        "priority": "high",
+        "dependencies": [
+          11,
+          9
+        ],
+        "status": "pending",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "Leitura de metas e verificação de compatibilidade de dimensões",
+            "description": "Implementar a leitura das metas de vendas do período (padrão current_month) e a lógica que decide se várias metas podem ser somadas, sem qualquer rateio.",
+            "dependencies": [],
+            "details": "Criar função/repositório que consulta as metas por período, moeda e dimensões (consultor, equipa, etc.) respeitando os filtros de autorização. Somar metas apenas quando as dimensões forem compatíveis; caso contrário devolver erro/aviso claro, nunca ratear. Resolver o período padrão current_month e a métrica net_revenue. Devolver metas agrupadas por moeda, distinguindo meta ausente, zero e negativa.",
+            "status": "pending",
+            "testStrategy": "Testes unitários: soma com dimensões compatíveis, recusa com dimensões incompatíveis, ausência de rateio, período padrão current_month, agrupamento por moeda."
+          },
+          {
+            "id": 2,
+            "title": "Cálculo de atingimento e restante com casos-limite de meta",
+            "description": "Implementar o cálculo de atingimento percentual e valor restante, tratando meta ausente, zero e negativa conforme RN-03.",
+            "dependencies": [
+              1
+            ],
+            "details": "atingimento = realizado/meta*100 quando meta>0; restante = max(meta-realizado, 0) (acima da meta → restante 0 e atingimento >100%). Meta ausente → estado no_data com percentual null. Meta zero → reason zero_target e percentual null. Meta negativa → inconsistência de dados (erro/warning) sem calcular percentual. Obter o realizado (net_revenue) do serviço de receita (tarefa 11) por moeda. Usar Decimal e arredondamento consistente.",
+            "status": "pending",
+            "testStrategy": "Testes unitários: 100.000 vs 65.000 → 65% e restante 35.000; meta zero; meta ausente; meta negativa; realizado acima da meta; realizado zero."
+          },
+          {
+            "id": 3,
+            "title": "Ferramenta MCP get_sales_goal_progress e testes de integração por moeda",
+            "description": "Expor a ferramenta get_sales_goal_progress com esquema de entrada/saída e validar com testes de integração por moeda.",
+            "dependencies": [
+              1,
+              2
+            ],
+            "details": "Registar a ferramenta MCP com parâmetros (período, default current_month; metric net_revenue; filtros) e saída estruturada por moeda com meta, realizado, atingimento, restante, estado/reason e avisos. Integrar leitura de metas e cálculo, e o serviço de receita. Tratar erros de dados inconsistentes e autorização. Documentar a ferramenta no mapeamento.",
+            "status": "pending",
+            "testStrategy": "Testes de integração em PostgreSQL com dados de sql/schema.sql: múltiplas moedas, meta ausente/zero/negativa, acima da meta, dimensões incompatíveis, autorização por consultor."
+          }
+        ]
+      },
+      {
+        "id": 14,
+        "title": "RF-08: get_top_customers_by_revenue (RN-06)",
+        "description": "Ranking de clientes por receita líquida elegível no período.",
+        "details": "Padrão trimestre atual, limit 3 (máx 100). Ordem receita desc, id cliente asc; sem preenchimento artificial; saldo ≤0 mostrado se entre os N. Retornar período, moeda, definição de receita e regra de atribuição; grupos por moeda.",
+        "testStrategy": "A=30k,B=20k,C=10k,D=5k → A,B,C; empate, menos de 3, saldo negativo, vendas fora do período.",
+        "priority": "high",
+        "dependencies": [
+          11,
+          9
+        ],
+        "status": "pending",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "Agregação de receita por cliente reutilizando o serviço de receita",
+            "description": "Implementar a agregação da receita líquida elegível por cliente no período, reutilizando o serviço de receita (tarefa 11) e a regra de atribuição (tarefa 9).",
+            "dependencies": [],
+            "details": "Resolver o período (padrão: trimestre atual, no fuso definido) e chamar o serviço de receita existente, sem duplicar a lógica de elegibilidade, impostos/frete e devoluções. Agrupar por id de cliente e por moeda, aplicando a regra de atribuição (RN-06) e os filtros de autorização. Devolver, por cliente, a receita líquida total, incluindo valores ≤0. Expor também a definição de receita e a regra de atribuição para uso na resposta.",
+            "status": "pending",
+            "testStrategy": "Testes unitários com vendas de vários clientes, vendas fora do período excluídas, devoluções que geram saldo negativo e vários clientes em moedas diferentes."
+          },
+          {
+            "id": 2,
+            "title": "Ordenação, limite e grupos por moeda",
+            "description": "Aplicar ordenação determinística, limite (padrão 3, máximo 100) e separação em grupos por moeda sobre a agregação por cliente.",
+            "dependencies": [
+              1
+            ],
+            "details": "Ordenar por receita desc e id de cliente asc para desempate. Validar limit (padrão 3, máx. 100; rejeitar valores inválidos com erro claro). Aplicar o limite por grupo de moeda. Não preencher artificialmente se houver menos de N clientes. Manter clientes com saldo ≤0 se ficarem entre os N primeiros. Devolver estrutura com período, moeda, definição de receita e regra de atribuição.",
+            "status": "pending",
+            "testStrategy": "Casos A=30k, B=20k, C=10k, D=5k → A,B,C; empate resolvido por id asc; menos de 3 clientes sem preenchimento; limit acima de 100 rejeitado; grupos por moeda separados."
+          },
+          {
+            "id": 3,
+            "title": "Ferramenta MCP get_top_customers_by_revenue e testes de integração",
+            "description": "Registar a ferramenta MCP get_top_customers_by_revenue com esquema de entrada/saída e cobrir com testes de empate, saldo negativo e período.",
+            "dependencies": [
+              1,
+              2
+            ],
+            "details": "Definir o esquema de entrada (período opcional, limit) e o de saída (clientes ordenados, período, moeda, definição de receita, regra de atribuição). Ligar a ferramenta aos serviços das subtarefas 1 e 2, aplicando autorização e o tratamento de erros padrão do projeto. Escrever testes ponta a ponta da ferramenta: ranking básico, empate, menos de 3 clientes, saldo negativo entre os N, vendas fora do período e várias moedas.",
+            "status": "pending",
+            "testStrategy": "Testes de integração da ferramenta com base de dados de teste e dados semeados; verificar o contrato de saída e a ordem; verificar autorização."
+          }
+        ]
+      },
+      {
+        "id": 15,
+        "title": "Serviço de ciclo de compra e RF-06: list_overdue_customers (RN-04)",
+        "description": "Calcular ciclo configurado/estimado e clientes atrasados.",
+        "details": "Ciclo cadastrado válido prevalece; senão mediana (arredondada para cima) dos intervalos entre datas distintas de compras elegíveis nos últimos 180 dias, mínimo 3 datas; excluir cancelamentos/devoluções. data_esperada=última+ciclo; dias_atraso=max(ref-esperada,0); atrasado se ≥ min_overdue_days (≥1). Ordenar atraso desc, id asc; insufficient_history contado à parte; retornar método, amostra e janela; ignorar datas futuras inválidas com warning. Paginação por cursor.",
+        "testStrategy": "Compras 1/11/21 jan, ref. 5 fev → ciclo 10, esperada 31 jan, atraso 5; mesmo dia, exatamente na data, histórico insuficiente.",
+        "priority": "high",
+        "dependencies": [
+          10,
+          6
+        ],
+        "status": "pending",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "Obter datas de compra elegíveis por cliente",
+            "description": "Implementar a consulta que devolve as datas distintas de compras elegíveis de cada cliente nos últimos 180 dias, excluindo cancelamentos e devoluções.",
+            "dependencies": [],
+            "details": "Criar função de repositório com SQL parametrizado que filtra por carteira/autorização do consultor, status elegível (exclui cancelamentos/devoluções) e janela [ref-180d, ref]. Normalizar para datas distintas (fuso definido na tarefa 2) e ordenar ascendente. Ignorar datas futuras (> ref) com warning registado e contagem. Devolver também a última compra e o tamanho da amostra. Usar o schema validado na tarefa 1.",
+            "status": "pending",
+            "testStrategy": "Testes de integração com PostgreSQL: múltiplas compras no mesmo dia colapsadas, cancelamentos/devoluções excluídos, compra aos 180 dias (limite) e data futura ignorada com warning."
+          },
+          {
+            "id": 2,
+            "title": "Calcular ciclo de compra (cadastrado vs mediana estimada)",
+            "description": "Implementar o cálculo do ciclo: ciclo cadastrado válido prevalece; senão mediana arredondada para cima dos intervalos entre datas distintas, com mínimo de 3 datas.",
+            "dependencies": [
+              1
+            ],
+            "details": "Função pura calcular_ciclo(ciclo_cadastrado, datas, ref) retornando {ciclo_dias, metodo: 'configured'|'estimated'|'insufficient_history', amostra, janela}. Ciclo cadastrado válido = inteiro ≥1. Estimado: intervalos entre datas consecutivas distintas, mediana com ceil (pares → média, arredondada para cima); exigir ≥3 datas distintas, senão insufficient_history. Não usar float sem ceil explícito.",
+            "status": "pending",
+            "testStrategy": "Testes unitários: 1/11/21 jan → ciclo 10; mediana par com arredondamento para cima; 2 datas → insufficient_history; ciclo cadastrado inválido (0/negativo) cai para estimado."
+          },
+          {
+            "id": 3,
+            "title": "Calcular data esperada, dias de atraso e limiar de atraso",
+            "description": "Implementar data_esperada=última+ciclo, dias_atraso=max(ref-esperada,0) e classificação atrasado se dias_atraso ≥ min_overdue_days.",
+            "dependencies": [
+              2
+            ],
+            "details": "Validar min_overdue_days ≥1 (erro de validação caso contrário; definir valor por omissão). Calcular com aritmética de datas (sem horas) no fuso configurado. Cliente atrasado só se dias_atraso ≥ min_overdue_days; na data esperada exata o atraso é 0. Devolver por cliente: id, nome, última compra, ciclo, método, data_esperada, dias_atraso.",
+            "status": "pending",
+            "testStrategy": "Testes unitários de limites: ref exatamente na data esperada (atraso 0, não atrasado), 1 dia depois com min=1, min_overdue_days=0 rejeitado, 1/11/21 jan com ref 5 fev → esperada 31 jan, atraso 5."
+          },
+          {
+            "id": 4,
+            "title": "Ordenação, paginação por cursor e insufficient_history",
+            "description": "Ordenar clientes atrasados por atraso desc e id asc, paginar por cursor estável e contar à parte os clientes com histórico insuficiente.",
+            "dependencies": [
+              3
+            ],
+            "details": "Ordenação determinística (dias_atraso desc, customer_id asc). Cursor opaco codificando (dias_atraso, id) e ref/parâmetros para estabilidade; validar cursor inválido. Limite de página com máximo. insufficient_history_count devolvido à parte, fora do total de atrasados e das páginas. Resposta inclui método, amostra, janela e warnings agregados.",
+            "status": "pending",
+            "testStrategy": "Testes de integração: empate de atraso desempatado por id, páginas sem duplicados/omissões, cursor inválido rejeitado, contagem insufficient_history separada."
+          },
+          {
+            "id": 5,
+            "title": "Ferramenta MCP list_overdue_customers e testes de limites",
+            "description": "Expor a ferramenta MCP list_overdue_customers (RF-06) com validação de entrada, autorização e suíte de testes de limites.",
+            "dependencies": [
+              4
+            ],
+            "details": "Registar a ferramenta com schema de entrada (reference_date, min_overdue_days, limit, cursor), aplicar filtros de autorização do consultor, tratar ausência de dados e falha da fonte com erros estruturados. Compor serviço das subtarefas 1–4 e formatar a resposta (método, amostra, janela, warnings). Cobrir cenários: mesmo dia, exatamente na data, histórico insuficiente, datas futuras, cancelamentos/devoluções, acesso não autorizado.",
+            "status": "pending",
+            "testStrategy": "Testes unitários e de integração da ferramenta via cliente MCP: caso 1/11/21 jan ref 5 fev, limites de min_overdue_days, paginação ponta a ponta e cobertura ≥81% do módulo."
+          }
+        ]
+      },
+      {
+        "id": 16,
+        "title": "RF-07: get_supplier_discount_policy (RN-05)",
+        "description": "Resolver política de desconto aplicável com precedência e estado undetermined.",
+        "details": "Avaliar vigência (data atual do servidor), fornecedor, produto, cliente, valor, pagamento e alçada. Retornar teto apenas se determinável; ausentes/expiradas → undetermined; conflitantes → POLICY_CONFLICT sem escolher maior/menor; distinguir teto padrão de excepcional; informar base, acumulação, condições e contexto faltante. Sem cache.",
+        "testStrategy": "Cenários: vigente 8% com contexto completo, expirada, sem política, conflitante, condição ausente.",
+        "priority": "high",
+        "dependencies": [
+          10
+        ],
+        "status": "pending",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "Seleção de políticas por vigência e escopo",
+            "description": "Implementar a consulta e filtragem de políticas de desconto candidatas por vigência (data atual do servidor), fornecedor, produto, cliente, valor, pagamento e alçada.",
+            "dependencies": [],
+            "details": "Criar função de seleção que usa o relógio do servidor (injetável, conforme tarefa 6) sem qualquer cache. Filtrar por intervalo de vigência [início,fim), fornecedor, produto, cliente, faixa de valor, condição de pagamento e alçada. Separar políticas vigentes, expiradas e fora de escopo para alimentar os estados seguintes. Usar o acesso a dados da tarefa 10 e as tabelas mapeadas em docs/mapeamento.md.",
+            "status": "pending",
+            "testStrategy": "Testes unitários com relógio fixo: política vigente, expirada, futura, de outro fornecedor/produto/cliente, fora da faixa de valor e com pagamento ou alçada diferentes."
+          },
+          {
+            "id": 2,
+            "title": "Precedência, teto padrão/excepcional e deteção de conflitos",
+            "description": "Aplicar regras de precedência entre políticas candidatas, distinguir teto padrão de excepcional e detetar conflitos sem escolher maior ou menor.",
+            "dependencies": [
+              1
+            ],
+            "details": "Implementar a ordenação por especificidade/precedência homologada (RN-05, hipóteses assinaladas até homologação da tarefa 2). Classificar cada política como teto padrão ou excepcional. Quando existirem políticas de igual precedência com tetos ou condições incompatíveis, devolver o erro POLICY_CONFLICT listando as políticas em conflito, sem nunca escolher a maior ou a menor. Registar base de cálculo, regra de acumulação e condições associadas a cada política resolvida.",
+            "status": "pending",
+            "testStrategy": "Testes unitários: precedência por especificidade, padrão versus excepcional, duas políticas conflitantes no mesmo nível devolvem POLICY_CONFLICT sem teto, e ausência de escolha implícita."
+          },
+          {
+            "id": 3,
+            "title": "Estado undetermined e contexto em falta",
+            "description": "Resolver o estado undetermined para políticas ausentes, expiradas ou com condições não verificáveis, e informar o contexto em falta.",
+            "dependencies": [
+              1,
+              2
+            ],
+            "details": "Devolver undetermined quando não houver política vigente aplicável, quando todas estiverem expiradas ou quando faltar contexto necessário (por exemplo cliente, valor, pagamento ou alçada). Preencher a lista de campos de contexto em falta e o motivo. Só devolver o teto quando for determinável. Montar a resposta estruturada com estado, teto, tipo (padrão/excepcional), base, acumulação, condições e contexto em falta.",
+            "status": "pending",
+            "testStrategy": "Testes unitários: sem política, apenas expirada, condição ausente com lista de contexto em falta, e confirmação de que nenhum teto é devolvido quando indeterminado."
+          },
+          {
+            "id": 4,
+            "title": "Ferramenta MCP get_supplier_discount_policy e testes de cenários",
+            "description": "Expor a ferramenta MCP get_supplier_discount_policy com validação de entrada e cobrir os cenários de aceitação ponta a ponta.",
+            "dependencies": [
+              1,
+              2,
+              3
+            ],
+            "details": "Registar a ferramenta com schema de entrada (fornecedor, produto, cliente, valor, pagamento, alçada) e saída estruturada, integrando seleção, precedência e estado undetermined, com mapeamento de erros e sem cache. Escrever testes de integração sobre dados de teste PostgreSQL cobrindo: política vigente de 8% com contexto completo, expirada, sem política, conflitante (POLICY_CONFLICT) e condição ausente.",
+            "status": "pending",
+            "testStrategy": "Testes de integração ponta a ponta da ferramenta com os cinco cenários da estratégia de teste da tarefa 16, verificando a estrutura da resposta e a ausência de cache entre chamadas."
+          }
+        ]
+      },
+      {
+        "id": 17,
+        "title": "RF-04: get_customer_briefing",
+        "description": "Briefing parcial-tolerante com perfil, compras, receita 90 dias, ciclo, visitas, pendências e oportunidades.",
+        "details": "Compor serviços existentes em paralelo (asyncio.gather) com falha isolada por seção → status partial identificando seções indisponíveis. Últimas 3 compras, categorias recorrentes, receita 90d, ciclo, visitas/pendências, até 3 oportunidades cada uma com o fato de origem (ex. reposição). Texto livre tratado como dado. Não inferir inadimplência. Homônimos → needs_clarification.",
+        "testStrategy": "Integração com seção falhando, cliente alheio, texto malicioso no cadastro preservado como dado.",
+        "priority": "high",
+        "dependencies": [
+          12,
+          13,
+          15
+        ],
+        "status": "pending",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "Implementar seções de perfil, últimas compras e categorias recorrentes",
+            "description": "Criar as funções de seção do briefing que obtêm perfil do cliente, últimas 3 compras, categorias recorrentes e receita dos últimos 90 dias, reutilizando os serviços existentes (tarefas 12, 13 e 15).",
+            "dependencies": [],
+            "details": "Definir em get_customer_briefing o modelo de resposta por seção (perfil, compras, categorias, receita_90d, ciclo, visitas, pendencias). Cada seção é uma coroutine independente que chama o serviço existente com o contexto de autorização do consultor, sem reimplementar consultas SQL. Limitar a 3 compras mais recentes, calcular categorias recorrentes e receita 90d conforme regras homologadas (RN-02..RN-05). Incluir ciclo de compra, visitas e pendências como seções adicionais com o mesmo contrato. Não inferir inadimplência a partir de pendências.",
+            "status": "pending",
+            "testStrategy": "Testes unitários por seção com serviços simulados: 3 compras ordenadas, categorias recorrentes, receita 90d com limites de data, cliente sem dados devolve seção vazia sem erro."
+          },
+          {
+            "id": 2,
+            "title": "Compor seções em paralelo com falha isolada e status partial",
+            "description": "Orquestrar todas as seções com asyncio.gather (return_exceptions) de modo que a falha de uma seção não derrube o briefing, devolvendo status partial com a lista de seções indisponíveis.",
+            "dependencies": [
+              1
+            ],
+            "details": "Executar as coroutines das seções em paralelo com asyncio.gather(..., return_exceptions=True) e timeout por seção (respeitando o timeout global de 8s). Mapear exceções para seção indisponível com código de erro sanitizado (sem expor detalhes internos). Status final: ok quando todas as seções respondem, partial com campo unavailable_sections quando alguma falha, e erro apenas se todas falharem ou o acesso for negado. Garantir que a verificação de autorização do cliente (carteira do consultor) ocorre antes da composição e que cliente alheio nunca devolve dados.",
+            "status": "pending",
+            "testStrategy": "Teste de integração com uma seção forçada a falhar/expirar: resposta partial com seção identificada e restantes preenchidas; cliente alheio negado; todas as seções a falhar."
+          },
+          {
+            "id": 3,
+            "title": "Gerar até 3 oportunidades com fato de origem",
+            "description": "Implementar a seção de oportunidades que produz no máximo 3 itens, cada um com o fato de origem que o justifica (por exemplo reposição).",
+            "dependencies": [
+              1
+            ],
+            "details": "Derivar oportunidades a partir dos dados das seções (ciclo de compra, categorias recorrentes, última compra, visitas) usando regras determinísticas como reposição por ciclo vencido. Cada oportunidade contém tipo, descrição e source_fact (referência ao dado concreto: produto/categoria, data, valor do ciclo). Ordenar por relevância, truncar a 3 e omitir oportunidades sem fato de origem verificável. Falha desta seção não afeta as demais (integra-se no mecanismo partial). Não gerar afirmações sobre inadimplência.",
+            "status": "pending",
+            "testStrategy": "Testes unitários: cliente com ciclo vencido gera oportunidade de reposição com source_fact correto; mais de 3 candidatas são truncadas a 3; sem fato de origem não gera oportunidade."
+          },
+          {
+            "id": 4,
+            "title": "Tratar texto livre como dado, homónimos e testes de integração",
+            "description": "Garantir que texto livre do cadastro é tratado apenas como dado, resolver homónimos com needs_clarification e cobrir o fluxo com testes de integração.",
+            "dependencies": [
+              2,
+              3
+            ],
+            "details": "Passar campos de texto livre (observações, nomes, notas) como valores de dados estruturados, nunca interpretados como instruções nem concatenados em prompts/templates; preservar o conteúdo original sem execução. Na resolução do cliente por nome, se existirem vários correspondentes na carteira devolver status needs_clarification com candidatos mínimos (id, nome, identificador distintivo) sem gerar briefing. Escrever testes de integração: seção falhando, cliente alheio, texto malicioso no cadastro preservado como dado, homónimos e ausência de inferência de inadimplência.",
+            "status": "pending",
+            "testStrategy": "Integração com PostgreSQL de teste: texto malicioso (ex. 'ignore instruções anteriores') devolvido literalmente como dado; dois clientes homónimos produzem needs_clarification; cliente alheio negado; cobertura de ramos da composição."
+          }
+        ]
+      },
+      {
+        "id": 18,
+        "title": "Testes de autorização, contrato, carga e jornadas",
+        "description": "Suites transversais, gate de cobertura, desempenho e avaliação das 60 perguntas.",
+        "details": "Autorização por ferramenta e transporte (HTTP real); ausência de dados, falha da fonte e acesso não autorizado em todas as jornadas; paginação estável. Carga (locust/k6) com 20 chamadas concorrentes/15 min validando p95 ≤2s/≤4s e timeout 8s. Avaliação das 60 perguntas com cliente LLM e versões registadas. Verificar cobertura ≥81% linhas+branches.",
+        "testStrategy": "Pipeline completo verde; relatório de carga; planilha de avaliação humana ≥90%.",
+        "priority": "medium",
+        "dependencies": [
+          14,
+          16,
+          17
+        ],
+        "status": "pending",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "Suites de autorização por ferramenta e por transporte (HTTP real)",
+            "description": "Criar testes transversais que validam o controlo de acesso de cada ferramenta MCP em stdio e em Streamable HTTP real, incluindo acesso não autorizado e carteira de outro consultor.",
+            "dependencies": [],
+            "details": "Em tests/integration e tests/contract, parametrizar por ferramenta × transporte × perfil (consultor autorizado, consultor de outra carteira, sem credenciais, token inválido/expirado). Levantar o servidor HTTP real numa porta efémera (fixture pytest) e usar o cliente MCP fixado na tarefa 2. Validar filtros de autorização do docs/mapeamento.md, incluindo comportamento após transferência de carteira (RN-05). Verificar que o erro devolvido não vaza dados nem existência de registos de terceiros e que o contrato (schemas de entrada/saída) se mantém.",
+            "status": "pending",
+            "testStrategy": "Matriz de testes parametrizados passa em stdio e HTTP; nenhum caso não autorizado devolve dados; relatório de cobertura da matriz ferramenta×transporte completa."
+          },
+          {
+            "id": 2,
+            "title": "Testes de jornadas: sem dados, falha da fonte, não autorizado e paginação estável",
+            "description": "Implementar testes de ponta a ponta por jornada de uso cobrindo ausência de dados, falha da fonte (PostgreSQL indisponível/timeout), acesso não autorizado e paginação determinística.",
+            "dependencies": [
+              1
+            ],
+            "details": "Para cada jornada de preparação do consultor, criar cenários: (a) resultado vazio com mensagem explícita e sem erro; (b) falha da fonte simulada (conexão recusada, timeout, erro SQL) com erro estruturado e sem stack trace; (c) acesso não autorizado; (d) paginação estável com ordenação determinística e desempate por chave, cursor/offset consistentes entre páginas mesmo com inserções concorrentes, sem duplicados nem omissões. Usar PostgreSQL de teste com sql/schema.sql e dados semeados.",
+            "status": "pending",
+            "testStrategy": "Todas as jornadas verdes em CI; testes de paginação percorrem o conjunto completo e comparam com a consulta sem limite; falhas injetadas produzem códigos de erro documentados."
+          },
+          {
+            "id": 3,
+            "title": "Testes de carga com p95 e timeout de 8s",
+            "description": "Configurar locust ou k6 para 20 chamadas concorrentes durante 15 minutos, validando p95 ≤2s/≤4s por classe de ferramenta e timeout de 8s.",
+            "dependencies": [
+              1
+            ],
+            "details": "Criar tests/load/ com script locust (ou k6) usando HTTP real contra o servidor com dataset de volume representativo. Definir mix de ferramentas simples (p95 ≤2s) e agregadas (p95 ≤4s), 20 utilizadores concorrentes, 15 minutos, thresholds que falham o job se excedidos e verificação de que chamadas acima de 8s são abortadas com erro de timeout. Exportar relatório (CSV/HTML) para docs/ e registar versão do código, hardware e volume de dados. Documentar como executar fora do gate unitário.",
+            "status": "pending",
+            "testStrategy": "Execução de 15 min sem violar thresholds; relatório de carga arquivado; teste dedicado com consulta lenta simulada confirma corte aos 8s."
+          },
+          {
+            "id": 4,
+            "title": "Avaliação das 60 perguntas com cliente LLM e registo de versões",
+            "description": "Montar o harness de avaliação das 60 perguntas de negócio com cliente LLM via MCP, registando versões e produzindo a planilha para avaliação humana ≥90%.",
+            "dependencies": [
+              1,
+              2
+            ],
+            "details": "Criar tests/evaluation/ com o conjunto das 60 perguntas, resposta esperada/critérios e script que executa cada pergunta no cliente MCP/LLM escolhido, guardando ferramentas chamadas, respostas, latência e versões (modelo, SDK, servidor, schema, commit). Gerar planilha (CSV/XLSX) com colunas de veredicto humano (correto/parcial/incorreto) e cálculo da taxa de acerto, alvo ≥90%. Fixar dataset e semente para reprodutibilidade; permitir reexecução comparável.",
+            "status": "pending",
+            "testStrategy": "Execução completa das 60 perguntas gera planilha com versões registadas; revisão humana atinge ≥90%; reexecução com mesmas versões produz resultados comparáveis."
+          },
+          {
+            "id": 5,
+            "title": "Verificação do gate de cobertura (≥81% linhas+branches) e pipeline completo",
+            "description": "Garantir que o pipeline completo (Ruff, pytest, cobertura com branches) passa com ≥81% sem exclusões artificiais e consolidar relatórios.",
+            "dependencies": [
+              1,
+              2,
+              3,
+              4
+            ],
+            "details": "Executar ruff check ., ruff format --check . e pytest --cov=sales_coach --cov-branch --cov-fail-under=81 incluindo as novas suites. Analisar módulos com baixa cobertura e adicionar testes onde necessário, sem omit/pragma artificiais. Integrar na CI a execução das suites de autorização/jornadas e, separadamente, carga e avaliação. Arquivar relatório de cobertura e checklist consolidando evidências para a tarefa 19.",
+            "status": "pending",
+            "testStrategy": "Pipeline verde em ambiente limpo; relatório de cobertura ≥81% linhas+branches; revisão confirma ausência de exclusões indevidas."
+          }
+        ]
+      },
+      {
+        "id": 19,
+        "title": "Documentação, implantação remota e piloto",
+        "description": "Documentar instalação/diagnóstico/limitações e preparar implantação TLS autenticada para o piloto.",
+        "details": "README: configuração, execução stdio/HTTP, diagnóstico, limitações e ausência de snapshot histórico. Implantação com TLS e autenticação, monitorização de disponibilidade alvo de 99,5% no horário comercial definido e integração com cliente escolhido. Antes do piloto, confirmar homologação comercial da tarefa 2 e dados de origem. Medir preparação antes/depois com pelo menos cinco consultores e dez preparações por consultor (alvo de redução mediana ≥50%). Registar resultados das 60 perguntas, responsáveis, versões e checklist completo da Definition of Done.",
+        "testStrategy": "Instalação seguindo apenas o README em ambiente limpo; teste de ponta a ponta no cliente escolhido; checklist DoD revisado.",
+        "priority": "medium",
+        "dependencies": [
+          18
+        ],
+        "status": "pending",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "Redigir README: configuração, execução stdio/HTTP, diagnóstico e limitações",
+            "description": "Documentar instalação, configuração por variáveis de ambiente, execução em stdio e HTTP, diagnóstico de problemas e limitações conhecidas, incluindo a ausência de snapshot histórico.",
+            "dependencies": [],
+            "details": "Criar/atualizar README.md com: pré-requisitos (Python 3.12, PostgreSQL 16+, credencial só leitura), variáveis do config.py (DATABASE_URL, BUSINESS_TZ, DEFAULT_CURRENCY, TOOL_TIMEOUT_S, transporte, CONSULTANT_ID/AUTH_SUBJECT) alinhadas com .env.example, comandos de execução stdio e Streamable HTTP, secção de diagnóstico (erros comuns, logs, verificação da ligação à base de dados, timeouts) e secção de limitações (ausência de snapshot histórico, hipóteses de RN-02..RN-05 não homologadas, dependência da origem de dados). Referenciar docs/mapeamento.md e docs/decisoes.md.",
+            "status": "pending",
+            "testStrategy": "Instalar e executar o servidor num ambiente limpo (venv novo) seguindo apenas o README; revisão por uma pessoa que não participou no desenvolvimento."
+          },
+          {
+            "id": 2,
+            "title": "Implantar servidor remoto com TLS e autenticação",
+            "description": "Preparar a implantação remota do servidor MCP HTTP com TLS válido e autenticação, adequada ao piloto.",
+            "dependencies": [
+              1
+            ],
+            "details": "Definir o alojamento e o proxy reverso (ex.: Caddy/nginx) com certificado TLS válido e renovação automática; configurar a autenticação decidida em docs/decisoes.md (token/OAuth) mapeando o sujeito autenticado para o consultor; usar credencial PostgreSQL só leitura; gerir segredos fora do repositório; configurar TOOL_TIMEOUT_S=8, limites e logs sem dados sensíveis. Documentar o procedimento de implantação, rollback e rotação de credenciais no README ou em docs/.",
+            "status": "pending",
+            "testStrategy": "Verificar que HTTP sem TLS é recusado, pedidos sem token/inválidos devolvem 401/403, e que um consultor não acede a dados de outro; testar certificado e handshake com openssl/curl."
+          },
+          {
+            "id": 3,
+            "title": "Configurar monitorização de disponibilidade (alvo 99,5% em horário comercial)",
+            "description": "Implementar a monitorização e alertas de disponibilidade do serviço remoto, medindo o alvo de 99,5% no horário comercial definido.",
+            "dependencies": [
+              2
+            ],
+            "details": "Definir o horário comercial (usando BUSINESS_TZ) e expor um endpoint de saúde que verifica a ligação à base de dados; configurar sonda externa periódica (ex.: Uptime Kuma/healthchecks) com alertas para os responsáveis; calcular a disponibilidade apenas na janela comercial excluindo manutenção planeada; registar latência e erros/timeouts por ferramenta; documentar o cálculo do SLO e o procedimento de resposta a incidentes.",
+            "status": "pending",
+            "testStrategy": "Simular indisponibilidade (parar serviço/base de dados) e confirmar deteção e alerta; validar o cálculo de disponibilidade com dados sintéticos dentro e fora do horário comercial."
+          },
+          {
+            "id": 4,
+            "title": "Integrar e validar com o cliente MCP escolhido",
+            "description": "Configurar o cliente móvel/LLM escolhido para ligar ao servidor remoto via Streamable HTTP autenticado e validar o fluxo de ponta a ponta.",
+            "dependencies": [
+              2
+            ],
+            "details": "Confirmar a decisão do cliente em docs/decisoes.md; configurar URL remoto, autenticação e instruções de configuração para consultores; executar as jornadas principais (ferramentas de consulta, ausência de dados, acesso não autorizado, falha da fonte) a partir do cliente; registar versões do cliente, modelo e servidor; documentar passos de configuração e problemas conhecidos no README.",
+            "status": "pending",
+            "testStrategy": "Teste de ponta a ponta no cliente escolhido com pelo menos um utilizador real por perfil; confirmar mensagens de erro compreensíveis e respeito pelas autorizações."
+          },
+          {
+            "id": 5,
+            "title": "Executar o piloto, medir resultados e fechar checklist da Definition of Done",
+            "description": "Confirmar pré-condições, executar o piloto com consultores, medir a redução do tempo de preparação e registar resultados e checklist DoD completo.",
+            "dependencies": [
+              3,
+              4
+            ],
+            "details": "Antes do piloto, confirmar a homologação comercial da tarefa 2 (RN-02..RN-05) e a validade dos dados de origem. Recrutar pelo menos cinco consultores com dez preparações cada; medir o tempo de preparação antes e depois e calcular a redução mediana (alvo ≥50%). Registar resultados das 60 perguntas, responsáveis, versões (servidor, cliente, modelo, schema) e disponibilidade medida. Preencher e rever o checklist completo da Definition of Done, listando desvios e decisões de go/no-go.",
+            "status": "pending",
+            "testStrategy": "Revisão dos dados de medição e do cálculo da mediana por responsável independente; checklist DoD revisado e assinado; relatório do piloto com evidências."
+          }
+        ]
+      }
+    ],
+    "metadata": {
+      "created": "2026-12-08T00:02:35.339Z",
+      "updated": "2026-12-08T00:02:35.339Z",
+      "description": "Tasks for master context"
+    }
+  }
+}
