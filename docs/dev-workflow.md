@@ -12,10 +12,10 @@ Todos os caminhos e comandos abaixo são relativos à raiz do repositório.
 | Branch principal | `main`, definida pelo utilizador para `https://github.com/tiagosousa10/fluxo-ai.git`. A tag do Task Master continua a ser `master`; não é o nome da branch Git. |
 | Fonte das tarefas | Task Master: `.taskmaster/tasks/tasks.json`, tag `master`. Consultar com `tm list`, `tm next` e `tm show <id>`. Pedidos diretos do utilizador também são fonte válida; registar a sua relação com o backlog. |
 | Requisitos e aceite | `docs/prd_coach_vendas_em_campo.md`; dados em `sql/schema.sql` e `sql/README.md`. Divergências materiais exigem esclarecimento. |
-| Comando de preparação | **Pendente e bloqueante para implementação Python.** A tarefa 3 deve definir o gestor de dependências, manifesto, lockfile e comando reproduzível, após as escolhas da tarefa 2. |
-| Comando de lint e formatação | `ruff check .` e `ruff format --check .`. Definidos no PRD; configuração e dependências ainda pendentes da tarefa 3. |
-| Comando de testes | `pytest`. Suite e configuração ainda pendentes da tarefa 3; ausência de testes não é aprovação. |
-| Comando de cobertura | `pytest --cov=sales_coach --cov-branch --cov-fail-under=81 --cov-report=term-missing --cov-report=xml`. Mínimo de 81% no total combinado com branches habilitadas; reportar linhas e branches separadamente e incluir todo o pacote. |
+| Comando de preparação | `uv sync --locked --extra dev --python 3.12`, a partir de `pyproject.toml` e `uv.lock`. |
+| Comando de lint e formatação | `ruff check .` e `ruff format --check .`, no ambiente de desenvolvimento. |
+| Comando de testes | `pytest`, no ambiente de desenvolvimento, com o gate de cobertura ativo pela configuração do projeto. |
+| Comando de cobertura | `pytest` aplica `--cov=sales_coach --cov-branch --cov-fail-under=81 --cov-report=term-missing --cov-report=xml`. Mínimo de 81% no total combinado com branches habilitadas; reportar linhas e branches separadamente e incluir todo o pacote. |
 | Verificações adicionais | PostgreSQL 16+ real: `psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f sql/schema.sql` seguido de `psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f sql/verify.sql`, apenas num banco de teste vazio. Contratos MCP, isolamento, leitura exclusiva e transportes conforme a superfície afetada. |
 | Registro de decisões | Decisões duradouras em `docs/decisoes.md` quando criado; contexto e evidências por tarefa no Task Master ou em `docs/validacoes/`. Memória externa é complementar, nunca a única fonte. |
 | Convenção de branches | `task/<id>-<slug>`; pedidos diretos sem ID: `chore/<slug>`. |

@@ -9,6 +9,19 @@ dev-debug.log
 # Dependency directories
 node_modules/
 
+# Python environments, caches and build outputs
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+build/
+dist/
+*.egg-info/
+
 # Environment variables
 .env
 

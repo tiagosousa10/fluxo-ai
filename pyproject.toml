@@ -1,0 +1,53 @@
+[build-system]
+requires = ["setuptools==84.2.1"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sales-coach"
+version = "0.1.0"
+description = "Coach pessoal de vendas em campo via MCP"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "asyncpg==0.32.0",
+    "mcp==1.30.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest==9.1.1",
+    "pytest-cov==7.1.0",
+    "ruff==0.16.4",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+namespaces = false
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.ruff.format]
+quote-style = "double"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = [
+    "--cov=sales_coach",
+    "--cov-branch",
+    "--cov-fail-under=81",
+    "--cov-report=term-missing",
+    "--cov-report=xml",
+]
+
+[tool.coverage.run]
+source = ["sales_coach"]
+branch = true
+
+[tool.coverage.report]
+# Não arredondar 80,95% para 81% ao aplicar o gate.
+precision = 4
