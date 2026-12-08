@@ -1,0 +1,89 @@
+---
+name: CI
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    name: Ruff, pytest e cobertura
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      DATABASE_URL: postgresql://sales_coach_ci:sales_coach_ci@localhost:5432/sales_coach_ci
+      BUSINESS_TZ: Europe/Lisbon
+      DEFAULT_CURRENCY: EUR
+      TOOL_TIMEOUT_S: "8"
+      TRANSPORT: stdio
+      CONSULTANT_ID: "1"
+      AUTH_SUBJECT: ci-stdio
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: sales_coach_ci
+          POSTGRES_USER: sales_coach_ci
+          POSTGRES_PASSWORD: sales_coach_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U sales_coach_ci -d sales_coach_ci"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - name: Obter código
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Instalar uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.12.6"
+          python-version: "3.12"
+          enable-cache: true
+          cache-dependency-glob: "uv.lock"
+
+      - name: Instalar dependências
+        run: uv sync --locked --extra dev --python 3.12
+
+      - name: Instalar cliente PostgreSQL
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes --no-install-recommends postgresql-client
+
+      - name: Aplicar schema e cenários SQL
+        run: |
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f sql/schema.sql
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f sql/verify.sql
+
+      - name: Ruff
+        run: |
+          uv run --locked --extra dev ruff check .
+          uv run --locked --extra dev ruff format --check .
+
+      - name: Testes e cobertura
+        run: >
+          uv run --locked --extra dev pytest
+          --cov=sales_coach --cov-branch
+          --cov-report=term-missing --cov-report=xml
+          --cov-fail-under=81
+
+      - name: Publicar coverage.xml
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: coverage
+          path: coverage.xml
+          if-no-files-found: warn
+          retention-days: 7
