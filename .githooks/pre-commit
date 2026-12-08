@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# Ativação local: git config core.hooksPath .githooks
+# Requer pytest e pytest-cov no ambiente ativo.
+set -eu
+
+coverage_package=${COVERAGE_PACKAGE:-sales_coach}
+
+if ! command -v pytest >/dev/null 2>&1; then
+    echo "pre-commit: pytest não encontrado. Ative o ambiente de testes do projeto." >&2
+    exit 1
+fi
+
+exec pytest \
+    --cov="$coverage_package" \
+    --cov-branch \
+    --cov-fail-under=81 \
+    --cov-report=term-missing
