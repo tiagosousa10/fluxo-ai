@@ -1,7 +1,7 @@
 # Tarefa 1 — validação PostgreSQL e mapeamento
 
-Data: 2026-12-08. Estado: **pronto para revisão**, com decisões comerciais e
-integração Git pendentes.
+Data: 2026-12-08. Estado: **publicado para revisão**, com decisões comerciais e
+merge pendentes.
 
 ## Base, âmbito e linha de base
 
@@ -137,8 +137,22 @@ Em 2026-12-08, o utilizador autorizou commit, push e PR desta tarefa e passou
 a autorizar permanentemente estas operações após as verificações do trabalho
 solicitado neste projeto. Mensagem de commit:
 `test: validar schema PostgreSQL e mapear ferramentas`, corpo `Tarefa: 1`.
-O PR terá como base `chore/preparar-base`, com PR próprio da preparação para
-`main`. A entrega remota será confirmada pelos links dos PRs e hashes remotos.
+Entrega publicada em 2026-12-08:
+
+- Preparação: commit `b8cbdd98ee7421096e9a03e1fb64d96a3c0aba70`,
+  [PR #1](https://github.com/tiagosousa10/fluxo-ai/pull/1),
+  `chore/preparar-base` → `main`.
+- Implementação: commit `160eba1`,
+  [PR #2](https://github.com/tiagosousa10/fluxo-ai/pull/2),
+  `task/1-validar-schema` → `chore/preparar-base`.
+- Política de entrega e referências dos PRs em commit documental separado
+  na branch da tarefa. Após integração da preparação, confirmar e ajustar
+  a base do PR #2 para `main`.
+- Antes de publicar: sintaxe Bash, diff, hashes dos scripts/evidências,
+  preservação das tarefas 2–19 e pesquisa de padrões de segredos aprovados.
+  Nenhum hook pre-commit ativo encontrado; verificações executadas explicitamente.
+  Os scripts não mudaram desde a validação PostgreSQL; o banco não foi reexecutado.
+
 Merge e início da tarefa seguinte continuam dependentes de autorização explícita.
 
 ## Referências técnicas consultadas

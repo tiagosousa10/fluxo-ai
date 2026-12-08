@@ -25,7 +25,7 @@ Se não conseguir lê-lo, pare e comunique o bloqueio.
 ## Memória e revisão humana
 
 - Registe a continuidade em `memories/`; o projeto Basic Memory é `coach-vendas-mcp`.
-- Após implementar e verificar uma tarefa, coloque-a em `review`, apresente as evidências e prepare commit, push e PR conforme as autorizações do manual.
+- Após implementar e verificar uma tarefa, coloque-a em `review`, crie commit na branch de trabalho, faça push para `origin` e abra ou atualize o PR. Estas operações têm autorização permanente do utilizador conforme o manual; apresente as evidências e os links.
 - **Pare antes da tarefa seguinte. Aguarde revisão humana e autorização explícita para continuar.**
 - `done` não significa aprovação técnica. Não faça merge nem publique em produção automaticamente.
 
