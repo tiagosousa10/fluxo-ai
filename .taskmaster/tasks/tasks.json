@@ -61,12 +61,12 @@
         "title": "Registar decisões de descoberta (SDK, driver, cliente, auth, fuso)",
         "description": "Selecionar e documentar versão publicada do SDK MCP, driver PostgreSQL, cliente MCP, autenticação, fuso e moeda.",
         "details": "Criar docs/decisoes.md. Selecionar e verificar versão publicada do SDK oficial MCP compatível com Python 3.12, driver PostgreSQL assíncrono, cliente móvel compatível com Streamable HTTP, autenticação, fuso e moeda. Homologar com comercial/financeiro RN-02..RN-05: receita, impostos/frete, devoluções, metas, ciclo, precedência de descontos e atribuição/autorização após transferência de carteira. Registar responsável, estado e evidência por decisão; permitir protótipo com hipóteses identificadas, mas bloquear o piloto enquanto houver decisões comerciais impeditivas pendentes.",
-        "testStrategy": "Revisão do documento; versões fixadas verificadas por instalação limpa num venv.",
+        "testStrategy": "Revisão do documento; versões fixadas verificadas por instalação limpa num venv. Registo inicial em docs/decisoes.md: tarefa 1 integrada na main (121fd0c), runner PostgreSQL revalidado; descoberta técnica iniciada a pedido do utilizador. Python 3.12.14, mcp 1.30.0 e asyncpg 0.32.0 verificados; chamadas MCP nos dois transportes, autorização sintética, pool PostgreSQL e transições de fuso confirmados. Cliente móvel, emissor real e homologação comercial pendentes.",
         "priority": "high",
         "dependencies": [
           1
         ],
-        "status": "pending",
+        "status": "in-progress",
         "subtasks": [
           {
             "id": 1,
