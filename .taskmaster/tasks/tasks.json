@@ -165,12 +165,12 @@
         "title": "Configuração e CI",
         "description": "Implementar config.py com variáveis de ambiente e pipeline CI com PostgreSQL 16 real.",
         "details": "pydantic-settings: DATABASE_URL (credencial só leitura), BUSINESS_TZ, DEFAULT_CURRENCY, TOOL_TIMEOUT_S=8, transporte, identidade fixa para stdio (CONSULTANT_ID/AUTH_SUBJECT). Atualizar .env.example. CI (GitHub Actions) com service postgres:16, aplica schema.sql, corre ruff e pytest com cobertura, publica coverage.xml.",
-        "testStrategy": "Testes unitários de carga da config (valores válidos/inválidos); CI verde.",
+        "testStrategy": "Evidências em docs/validacoes/tarefa-4.md: 42 testes (33 de configuração) com 100% de linhas e ramos; Ruff, Ruff format e actionlint 1.7.12 sem achados; schema.sql e verify.sql passaram em PostgreSQL 16.16 local. CI verde no push e no pull_request do PR #7, com o artefacto coverage.xml publicado.",
         "priority": "high",
         "dependencies": [
           3
         ],
-        "status": "pending",
+        "status": "review",
         "subtasks": [
           {
             "id": 1,
@@ -178,8 +178,8 @@
             "description": "Criar src/sales_coach/config.py com a classe Settings baseada em pydantic-settings, carregando e validando as variáveis de ambiente do servidor.",
             "dependencies": [],
             "details": "Definir campos: DATABASE_URL (credencial só de leitura, validar esquema postgresql), BUSINESS_TZ (validar com zoneinfo), DEFAULT_CURRENCY (código ISO de 3 letras em maiúsculas), TOOL_TIMEOUT_S com default 8 (>0), transporte (stdio|streamable-http, com validação) e identidade fixa para stdio (CONSULTANT_ID/AUTH_SUBJECT, obrigatória quando o transporte é stdio). Expor get_settings() com cache (lru_cache). Não registar nem expor a password em repr/logs (usar SecretStr ou equivalente). Respeitar o layout criado na tarefa 3 e as versões fixadas na tarefa 2.",
-            "status": "pending",
-            "testStrategy": "Importar o módulo e instanciar Settings com variáveis válidas; verificar que valores inválidos levantam ValidationError; ruff check e ruff format --check sem erros."
+            "status": "review",
+            "testStrategy": "Settings validada por 33 testes unitários: DATABASE_URL inválida, fuso, moeda, transporte, timeout fora de (0, 8] e identidade stdio em falta falham; o segredo não aparece em repr/str; config.py com 100% de linhas e ramos; Ruff e Ruff format sem erros."
           },
           {
             "id": 2,
@@ -189,8 +189,8 @@
               1
             ],
             "details": "Criar tests/unit/test_config.py usando monkeypatch para variáveis de ambiente (sem ler .env real) e limpar a cache de get_settings entre testes. Cobrir: defaults (TOOL_TIMEOUT_S=8), DATABASE_URL em falta ou inválida, BUSINESS_TZ inválido, DEFAULT_CURRENCY inválida, transporte inválido, stdio sem CONSULTANT_ID/AUTH_SUBJECT, e que o segredo não aparece em repr. Atualizar .env.example com todas as variáveis, valores de exemplo não sensíveis e comentários (indicando credencial só de leitura). Garantir que o .gitignore exclui o .env real.",
-            "status": "pending",
-            "testStrategy": "pytest tests/unit/test_config.py com --cov=sales_coach --cov-branch; config.py com cobertura de ramos elevada; verificar que todas as variáveis do .env.example correspondem aos campos de Settings."
+            "status": "review",
+            "testStrategy": "tests/unit/test_config.py com 33 casos e ambiente isolado; suite total com 42 testes e 100% de cobertura. .env.example corresponde exatamente aos sete campos de Settings e carrega com Settings(_env_file=...); o .env real continua ignorado pelo Git."
           },
           {
             "id": 3,
@@ -201,8 +201,8 @@
               2
             ],
             "details": "Job em ubuntu-latest com Python 3.12 e cache de dependências. Service postgres:16 com health-check (pg_isready) e variáveis POSTGRES_*. Passos: instalar dependências fixadas; aplicar sql/schema.sql com psql -v ON_ERROR_STOP=1 (e, se aplicável, sql/verify.sql); definir DATABASE_URL para o job; executar ruff check . e ruff format --check .; executar pytest --cov=sales_coach --cov-branch --cov-report=xml --cov-fail-under=81; publicar coverage.xml com actions/upload-artifact (if: always()). Definir permissions mínimas (contents: read) e triggers em push e pull_request. Fixar versões das actions.",
-            "status": "pending",
-            "testStrategy": "Validar a sintaxe do YAML (actionlint ou act, se disponível); executar localmente a sequência de comandos contra um PostgreSQL 16 temporário; confirmar CI verde num push/PR e a presença do artefacto coverage.xml."
+            "status": "review",
+            "testStrategy": "YAML válido e actionlint 1.7.12 sem avisos; a sequência local equivalente (uv locked, Ruff, pytest, schema.sql e verify.sql) passou contra PostgreSQL 16.16 num contentor descartável. CI verde no push e no pull_request do PR #7; artefacto coverage.xml presente."
           }
         ]
       },
